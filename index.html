@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>GéoTableau — Simulateur d'outils géométriques</title>
+
+<!-- Icône + comportement plein écran quand l'app est ajoutée à l'écran d'accueil (iPad/iPhone) -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.png">
+<link rel="icon" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GéoTableau">
+<meta name="theme-color" content="#8fc1f0">
+<style>
+  :root{
+    --ink:#1c2430;
+    --accent:#ff6b4a;
+    --accent-glass:rgba(255,107,74,0.30);
+    --blue:#2f6fd6;
+    --blue-glass:rgba(47,111,214,0.28);
+    --green:#22a37a;
+    --glass:rgba(255,255,255,0.46);
+    --glass-border:rgba(255,255,255,0.75);
+    --glass-shadow:0 8px 30px rgba(20,30,60,0.18), inset 0 1px 0 rgba(255,255,255,0.55);
+    --glass-blur:22px;
+    --line:rgba(28,36,48,0.10);
+    --btn-bg:rgba(255,255,255,0.55);
+    --btn-border:rgba(255,255,255,0.8);
+    --btn-hover-bg:rgba(255,255,255,0.8);
+    --input-bg:rgba(255,255,255,0.6);
+    --text-secondary:#4a5568;
+    --hint-color:#5b6474;
+    --heading-font:Georgia, serif;
+    --ui-font:-apple-system, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+    --btn-border-style:solid;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --radius-pill:999px;
+    --body-bg:
+      radial-gradient(circle at 12% 8%, #ffe3c9 0%, transparent 45%),
+      radial-gradient(circle at 88% 6%, #cfe6ff 0%, transparent 50%),
+      radial-gradient(circle at 20% 92%, #d9f4e6 0%, transparent 45%),
+      radial-gradient(circle at 85% 88%, #e6dbff 0%, transparent 50%),
+      linear-gradient(135deg,#a9c9f5 0%, #bfaef2 45%, #9be0cf 100%);
+    --canvas-bg:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,0.35), transparent 55%),
+      linear-gradient(160deg, rgba(140,170,220,0.55), rgba(150,130,215,0.5) 55%, rgba(130,210,190,0.5));
+  }
+  /* ---------- THEME : ARDOISE (tableau noir / craie) ---------- */
+  body[data-theme="ardoise"]{
+    --ink:#eef3ee;
+    --accent:#ffd166;
+    --accent-glass:rgba(255,209,102,0.28);
+    --blue:#7ec8e3;
+    --blue-glass:rgba(126,200,227,0.28);
+    --glass:rgba(28,44,36,0.55);
+    --glass-border:rgba(255,255,255,0.18);
+    --glass-shadow:0 8px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+    --glass-blur:10px;
+    --line:rgba(255,255,255,0.14);
+    --btn-bg:rgba(255,255,255,0.07);
+    --btn-border:rgba(255,255,255,0.28);
+    --btn-hover-bg:rgba(255,255,255,0.15);
+    --input-bg:rgba(255,255,255,0.09);
+    --text-secondary:#c9d6c9;
+    --hint-color:#a9bba9;
+    --heading-font:'Bradley Hand', 'Segoe Print', cursive;
+    --btn-border-style:dashed;
+    --body-bg:
+      radial-gradient(circle at 25% 15%, #2c4335 0%, transparent 55%),
+      radial-gradient(circle at 80% 85%, #24382d 0%, transparent 55%),
+      linear-gradient(160deg,#1b2b22 0%,#0f1813 100%);
+    --canvas-bg: linear-gradient(170deg,#213627,#16241c 100%);
+  }
+  /* ---------- THEME : ATELIER (bois, façon vraie salle de classe) ---------- */
+  body[data-theme="atelier"]{
+    --ink:#3a2c1a;
+    --accent:#c65b3c;
+    --accent-glass:rgba(198,91,60,0.25);
+    --blue:#2f5d8a;
+    --blue-glass:rgba(47,93,138,0.25);
+    --glass:rgba(255,250,240,0.72);
+    --glass-border:rgba(138,98,56,0.45);
+    --glass-shadow:0 8px 26px rgba(60,40,15,0.25), inset 0 1px 0 rgba(255,255,255,0.6);
+    --glass-blur:6px;
+    --line:rgba(138,98,56,0.28);
+    --btn-bg:rgba(255,255,255,0.55);
+    --btn-border:rgba(138,98,56,0.5);
+    --btn-hover-bg:rgba(255,255,255,0.82);
+    --input-bg:rgba(255,255,255,0.7);
+    --text-secondary:#5a4630;
+    --hint-color:#7a6648;
+    --heading-font:Georgia, serif;
+    --btn-border-style:solid;
+    --body-bg:
+      radial-gradient(circle at 15% 10%, #f0dcb8 0%, transparent 50%),
+      linear-gradient(140deg,#d9b98a 0%,#b98a52 60%,#8a6238 100%);
+    --canvas-bg: linear-gradient(160deg,#c9ad7c,#a9835a 100%);
+  }
+  /* ---------- THEME : NUIT (verre sombre) ---------- */
+  body[data-theme="nuit"]{
+    --ink:#e8ecf5;
+    --accent:#ff7a5c;
+    --accent-glass:rgba(255,122,92,0.32);
+    --blue:#6fa8ff;
+    --blue-glass:rgba(111,168,255,0.3);
+    --glass:rgba(24,28,44,0.55);
+    --glass-border:rgba(255,255,255,0.14);
+    --glass-shadow:0 8px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+    --glass-blur:24px;
+    --line:rgba(255,255,255,0.12);
+    --btn-bg:rgba(255,255,255,0.07);
+    --btn-border:rgba(255,255,255,0.2);
+    --btn-hover-bg:rgba(255,255,255,0.14);
+    --input-bg:rgba(255,255,255,0.08);
+    --text-secondary:#b6bdd0;
+    --hint-color:#9aa2ba;
+    --heading-font:-apple-system, 'SF Pro Display', sans-serif;
+    --btn-border-style:solid;
+    --body-bg:
+      radial-gradient(circle at 18% 15%, #26305c 0%, transparent 50%),
+      radial-gradient(circle at 85% 82%, #38285c 0%, transparent 55%),
+      linear-gradient(160deg,#0d1224 0%,#161b33 60%,#0d1224 100%);
+    --canvas-bg: linear-gradient(170deg,#1a2036,#12162a 100%);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family:var(--ui-font);
+    color:var(--ink);
+    overflow:hidden;
+    touch-action:none;
+    background:var(--body-bg);
+    background-attachment:fixed;
+    transition:background .3s;
+  }
+  #app{
+    position:relative;
+    height:100%;
+  }
+  /* ---------- GLASS PRIMITIVE ---------- */
+  #topbar, #sidepanel, dialog, #zoomHud, #angleHud, #btnFocusToggle, #btnSidepanelToggle{
+    background:var(--glass);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+    transition:background .3s, border-color .3s;
+  }
+  /* Le document/canevas remplit TOUJOURS le même espace, quoi qu'il arrive à la barre d'outils
+     ou au panneau : ce sont eux qui flottent par-dessus, jamais l'inverse. Ça évite qu'un
+     changement d'affichage de l'interface ne fasse "disparaître" le travail en cours. */
+  #canvasWrap{
+    position:absolute; inset:10px;
+    overflow:hidden;
+    border-radius:var(--radius-lg);
+    background:var(--canvas-bg);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.25), var(--glass-shadow);
+    transition:background .3s;
+    z-index:1;
+  }
+  /* ---------- TOPBAR (flotte au-dessus du canevas, 2 lignes : réglages puis outils) ---------- */
+  #topbar{
+    position:absolute; top:10px; left:10px; right:10px;
+    border-radius:var(--radius-lg);
+    color:var(--ink);
+    padding:8px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    font-size:13px;
+    z-index:20;
+    transition:opacity .2s, transform .2s;
+  }
+  .tbrow{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .tbrow::-webkit-scrollbar{display:none;}
+  #topbar .brand{
+    font-family:var(--heading-font);
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:.3px;
+    color:var(--ink);
+    margin-right:6px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex:none;
+  }
+  #topbar .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 8px var(--accent-glass);}
+  .grp{display:flex;align-items:center;gap:4px;padding:3px 8px;border-right:1px solid var(--line);flex:none;}
+  .grp:last-child{border-right:none;}
+  button.tbtn{
+    background:var(--btn-bg);
+    border:1px solid var(--btn-border);
+    border-style:var(--btn-border-style);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 3px rgba(20,30,60,0.08);
+    color:var(--ink);
+    padding:7px 12px;
+    border-radius:var(--radius-pill);
+    cursor:pointer;
+    font-size:12.5px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    white-space:nowrap;
+    flex:none;
+    transition:background .15s, transform .1s, box-shadow .15s;
+  }
+  button.tbtn:hover{background:var(--btn-hover-bg); transform:translateY(-1px);}
+  button.tbtn:active{transform:translateY(0);}
+  button.tbtn.active{
+    background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
+    border-color:rgba(255,255,255,0.65); color:#fff; border-style:solid;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 14px var(--accent-glass);
+  }
+  button.tbtn:disabled{opacity:.35;cursor:not-allowed;}
+  select.tbsel, input.tbinput{
+    background:var(--btn-bg);border:1px solid var(--btn-border);color:var(--ink);
+    padding:6px 8px;border-radius:var(--radius-pill);font-size:12.5px;flex:none;
+  }
+  input[type=range].tbinput{accent-color:var(--accent); padding:0 6px;}
+  .swatch{width:19px;height:19px;border-radius:50%;border:2px solid rgba(255,255,255,0.9);cursor:pointer;box-shadow:0 0 0 1px rgba(20,30,60,0.15), 0 2px 4px rgba(0,0,0,0.15);flex:none;}
+  .swatch.sel{box-shadow:0 0 0 2px var(--accent), 0 2px 6px rgba(0,0,0,0.2);}
+  /* ---------- SIDEPANEL (flotte à gauche, sous la barre d'outils) ---------- */
+  #main{ position:relative; height:100%; }
+  #sidepanel{
+    position:absolute; left:10px; top:104px; bottom:10px;
+    width:200px;
+    border-radius:var(--radius-lg);
+    padding:14px;
+    overflow-y:auto;
+    font-size:12.5px;
+    z-index:15;
+    transition:opacity .2s, transform .2s, top .15s;
+  }
+  #sidepanel h3{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:6px;font-weight:700;}
+  #sidepanel .row{margin-bottom:12px;}
+  #sidepanel label{display:block;margin-bottom:4px;color:var(--text-secondary);}
+  #sidepanel input[type=range]{width:100%;accent-color:var(--accent);}
+  #sidepanel input[type=number]{width:100%;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--ink);}
+  #sidepanel .val{font-weight:700;color:var(--blue);}
+  #sidepanel .hint{color:var(--hint-color);font-size:11px;line-height:1.45;margin-top:5px;}
+  #sidepanel button.small{
+    width:100%;padding:8px;margin-top:8px;border:1px solid rgba(255,255,255,0.4);
+    background:linear-gradient(180deg, color-mix(in srgb, var(--blue) 85%, white), var(--blue));
+    color:#fff;border-radius:var(--radius-pill);cursor:pointer;font-size:12px;font-weight:600;
+    box-shadow:0 3px 10px var(--blue-glass);
+  }
+  #sidepanel button.small.secondary{background:var(--btn-bg);color:var(--blue);box-shadow:none;border:1px solid var(--line);}
+  canvas#stage{
+    position:absolute;
+    left:0;top:0;
+    touch-action:none;
+    cursor:crosshair;
+  }
+  #zoomHud{
+    position:absolute; right:12px; bottom:12px;
+    color:var(--ink); padding:8px 12px; border-radius:var(--radius-pill);
+    font-size:12px; font-weight:600; display:flex; gap:8px; align-items:center;
+  }
+  #angleHud{
+    position:absolute; left:12px; bottom:12px;
+    color:var(--ink); padding:8px 12px; border-radius:var(--radius-pill);
+    font-size:12px; font-weight:600; display:none;
+  }
+  #loupeCanvas{
+    position:absolute; display:none; pointer-events:none; z-index:35;
+    border-radius:50%;
+    border:3px solid rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,0,0,0.12);
+    background:#fff;
+  }
+  dialog{
+    border:none;border-radius:var(--radius-lg);padding:0;max-width:420px;width:92%;
+    color:var(--ink);
+  }
+  dialog::backdrop{background:rgba(20,30,50,0.35); backdrop-filter:blur(4px);}
+  .dlg-head{background:transparent;color:var(--ink);padding:16px 18px 10px;font-weight:700;font-family:var(--heading-font);font-size:17px;border-bottom:1px solid var(--line);}
+  .dlg-body{padding:16px 18px;font-size:13px;}
+  .dlg-body label{display:block;margin:8px 0 4px;color:var(--text-secondary);}
+  .dlg-body input,.dlg-body select{width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--ink);}
+  .dlg-foot{padding:12px 18px 16px;display:flex;justify-content:flex-end;gap:8px;}
+  .dlg-foot button{padding:8px 16px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--btn-bg);color:var(--blue);cursor:pointer;font-weight:600;}
+  .dlg-foot button.primary{background:linear-gradient(180deg, color-mix(in srgb, var(--blue) 85%, white), var(--blue));color:#fff;border-color:transparent;box-shadow:0 3px 10px var(--blue-glass);}
+  #projList{max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:var(--input-bg);}
+  #projList div{padding:7px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-size:12px;}
+  #projList div:last-child{border-bottom:none;}
+  #projList button{border:none;background:none;color:var(--accent);cursor:pointer;font-size:11px;font-weight:600;}
+  #printArea{display:none;}
+  /* ---------- MODE ZONE DE TRAVAIL ----------
+     Ne masque QUE la barre d'outils et le panneau flottants : le canevas (document, tracés,
+     instruments affichés) garde exactement la même taille et reste visible en permanence. */
+  body.focus-mode #topbar, body.focus-mode #sidepanel{
+    opacity:0; pointer-events:none; transform:translateY(-8px);
+  }
+  #btnFocusToggle{
+    position:fixed; top:16px; right:16px; z-index:60;
+    color:var(--ink); border-radius:var(--radius-pill);
+    padding:10px 12px; cursor:pointer; font-size:15px;
+    transition:background .15s, transform .1s;
+  }
+  #btnFocusToggle:hover{transform:translateY(-1px);}
+  body.focus-mode #btnFocusToggle{
+    background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
+    border-color:rgba(255,255,255,0.6);
+  }
+  button.tbtn.toggle-on{
+    background:linear-gradient(180deg, color-mix(in srgb, var(--green) 82%, white), var(--green));
+    border-color:rgba(255,255,255,0.6); color:#fff; border-style:solid;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 12px rgba(34,163,122,0.28);
+  }
+  /* ---------- COMPATIBILITÉ TACTILE (iPhone / iPad) ---------- */
+  body.touch-mode button.tbtn{
+    padding:10px 14px; font-size:13.5px; min-height:40px;
+  }
+  body.touch-mode select.tbsel, body.touch-mode input.tbinput{
+    padding:9px 10px; min-height:40px;
+  }
+  body.touch-mode .swatch{width:24px;height:24px;}
+  body.touch-mode #btnFocusToggle{padding:12px 14px; font-size:17px;}
+  /* Sur petit écran, le panneau latéral devient un tiroir repliable pour laisser la place au document */
+  #btnSidepanelToggle{display:none;}
+  @media (max-width:780px){
+    #canvasWrap{inset:6px;}
+    #topbar{top:6px; left:6px; right:6px;}
+    #btnSidepanelToggle{
+      display:flex; position:absolute; left:8px; bottom:8px; z-index:40;
+      width:42px; height:42px; border-radius:50%; align-items:center; justify-content:center;
+      font-size:16px; padding:0;
+    }
+    #sidepanel{
+      left:6px; bottom:58px; top:auto;
+      width:min(78vw, 280px); max-height:60vh;
+      z-index:41; display:none;
+      box-shadow:0 12px 34px rgba(0,0,0,0.28), var(--glass-shadow);
+    }
+    #sidepanel.open{display:block;}
+  }
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{display:block;position:absolute;left:0;top:0;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="tbrow" id="tbrow1">
+      <div class="brand"><span class="dot"></span>GéoTableau</div>
+
+      <div class="grp">
+        <button class="tbtn" id="btnNewDoc">📄 Nouveau</button>
+        <button class="tbtn" id="btnImport">🖼️ Importer</button>
+        <input type="file" id="fileImport" accept="image/*" style="display:none">
+        <select class="tbsel" id="gridSelect" title="Fond de page">
+          <option value="none">Blanc</option>
+          <option value="petits">Petits carreaux (5 mm)</option>
+          <option value="grands">Grands carreaux (8 mm)</option>
+          <option value="seyes">Seyès (réglure cahier)</option>
+        </select>
+      </div>
+
+      <div class="grp">
+        <button class="tbtn" id="btnUndo">↶ Annuler</button>
+        <button class="tbtn" id="btnRedo">↷ Rétablir</button>
+      </div>
+
+      <div class="grp">
+        <button class="tbtn toggle-on" id="btnMagnet" title="Activer/désactiver l'accroche aux objets">🧲 Magnétisme</button>
+        <span style="font-size:11px;opacity:.8;">puissance</span>
+        <input type="range" class="tbinput" id="magnetStrength" min="0.3" max="3" step="0.1" value="1.3" title="Puissance du magnétisme" style="width:70px;">
+      </div>
+
+      <div class="grp">
+        <button class="tbtn" id="btnLoupe" title="Loupe de précision : grossit la zone sous le doigt/curseur pendant un tracé">🔍 Loupe</button>
+      </div>
+
+      <div class="grp">
+        <select class="tbsel" id="themeSelect" title="Thème visuel">
+          <option value="glass">🧊 Verre</option>
+          <option value="ardoise">🖤 Ardoise (tableau noir)</option>
+          <option value="atelier">🪵 Atelier (bois)</option>
+          <option value="nuit">🌙 Nuit</option>
+        </select>
+      </div>
+
+      <div class="grp">
+        <button class="tbtn" id="btnZoomOut">−</button>
+        <button class="tbtn" id="btnZoomReset">100%</button>
+        <button class="tbtn" id="btnZoomIn">+</button>
+      </div>
+
+      <div class="grp">
+        <button class="tbtn" id="btnSave">💾 Enregistrer</button>
+        <button class="tbtn" id="btnLoad">📂 Projets</button>
+        <button class="tbtn" id="btnExportPdf">🖨️ Export PDF</button>
+      </div>
+    </div>
+
+    <div class="tbrow" id="tbrow2">
+      <div class="grp">
+        <button class="tbtn" data-tool="select">🖐️ Sélection</button>
+        <button class="tbtn" data-tool="point">• Point</button>
+        <button class="tbtn" data-tool="anglemark">∠ Marquer angle</button>
+        <button class="tbtn" data-tool="pencil">✏️ Crayon</button>
+        <span class="swatch sel" data-color="#4a4a4a" style="background:#4a4a4a" title="Graphite"></span>
+        <span class="swatch" data-color="#c0392b" style="background:#c0392b" title="Rouge"></span>
+        <span class="swatch" data-color="#2f5d8a" style="background:#2f5d8a" title="Bleu"></span>
+        <span class="swatch" data-color="#2e8b57" style="background:#2e8b57" title="Vert"></span>
+        <span class="swatch" data-color="#111111" style="background:#111111" title="Noir"></span>
+        <input type="color" id="colorCustom" title="Couleur personnalisée" style="width:24px;height:24px;padding:0;border:none;background:none;">
+      </div>
+
+      <div class="grp">
+        <button class="tbtn" data-tool="eraser-pixel"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M4 15.5 L13 6.5 L19.5 13 L13.5 19 L7 19 Z" fill="#f2c9d1" stroke="#8a5560" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.3 19 L16.3 12" stroke="#8a5560" stroke-width="1"/></svg> Gomme</button>
+        <button class="tbtn" data-tool="eraser-object">🗑️ Gomme objet</button>
+      </div>
+
+      <div class="grp">
+        <button class="tbtn" data-instrument="ruler">📏 Règle</button>
+        <button class="tbtn" data-instrument="setsquare">📐 Équerre</button>
+        <button class="tbtn" data-instrument="compass"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8" fill="#c9ccd1" stroke="#666" stroke-width="0.8"/><path d="M12 6.5 L6.5 20" stroke="#777" stroke-width="2" stroke-linecap="round"/><path d="M12 6.5 L17.5 20" stroke="#c65b3c" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="13" r="1.3" fill="#d4af37"/></svg> Compas</button>
+        <button class="tbtn" data-instrument="protractor"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M3 15 A9 9 0 0 1 21 15 Z" fill="rgba(180,210,255,0.55)" stroke="#4a6fa5" stroke-width="1"/><line x1="3" y1="15" x2="21" y2="15" stroke="#4a6fa5" stroke-width="1.3"/><line x1="12" y1="15" x2="12" y2="8" stroke="#4a6fa5" stroke-width="0.7"/></svg> Rapporteur</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="sidepanel"></div>
+    <div id="canvasWrap">
+      <canvas id="stage"></canvas>
+      <canvas id="loupeCanvas" width="150" height="150"></canvas>
+      <div id="zoomHud">🔍 <span id="zoomVal">100%</span></div>
+      <div id="angleHud"></div>
+    </div>
+    <button id="btnSidepanelToggle" title="Afficher/masquer les réglages">🛠️</button>
+    <button id="btnFocusToggle" title="Afficher/masquer l'interface (touche F, Échap pour revenir)">🙈</button>
+  </div>
+</div>
+
+<!-- Nouveau document -->
+<dialog id="dlgNew">
+  <div class="dlg-head">Nouveau document</div>
+  <div class="dlg-body">
+    <label>Format</label>
+    <select id="fmtSelect">
+      <option value="A4">A4 — 210 × 297 mm</option>
+      <option value="A3">A3 — 297 × 420 mm</option>
+      <option value="A5">A5 — 148 × 210 mm</option>
+      <option value="LETTER">Letter — 216 × 279 mm</option>
+      <option value="CUSTOM">Personnalisé…</option>
+    </select>
+    <div id="customSize" style="display:none;display:flex;gap:8px;">
+      <div style="flex:1"><label>Largeur (mm)</label><input type="number" id="customW" value="210"></div>
+      <div style="flex:1"><label>Hauteur (mm)</label><input type="number" id="customH" value="297"></div>
+    </div>
+    <label>Fond de page</label>
+    <select id="newGridSelect">
+      <option value="none">Blanc</option>
+      <option value="petits">Petits carreaux (5 mm)</option>
+      <option value="grands">Grands carreaux (8 mm)</option>
+      <option value="seyes">Seyès (réglure cahier)</option>
+    </select>
+  </div>
+  <div class="dlg-foot">
+    <button id="cancelNew">Annuler</button>
+    <button class="primary" id="confirmNew">Créer</button>
+  </div>
+</dialog>
+
+<!-- Projets -->
+<dialog id="dlgProjects">
+  <div class="dlg-head">Mes projets (enregistrés dans ce navigateur)</div>
+  <div class="dlg-body">
+    <div id="projList"></div>
+    <button class="small" id="btnExportJson" style="margin-top:10px;background:linear-gradient(180deg, rgba(255,140,110,0.9), rgba(255,107,74,0.9));box-shadow:0 3px 10px rgba(255,107,74,0.3);">⬇️ Télécharger une copie (.json)</button>
+    <button class="small secondary" id="btnImportJson">⬆️ Importer une copie (.json)</button>
+    <input type="file" id="fileImportJson" accept="application/json" style="display:none">
+  </div>
+  <div class="dlg-foot"><button id="closeProjects">Fermer</button></div>
+</dialog>
+
+<div id="printArea"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================== CONSTANTES ============================== */
+const PXMM = 3;              // px par mm à zoom = 1
+const RASTER_RES = 4;        // px par mm dans la couche crayon (raster)
+const FORMATS = {A4:[210,297], A3:[297,420], A5:[148,210], LETTER:[216,279]};
+const IS_COARSE = window.matchMedia('(pointer: coarse)').matches; // tactile (téléphone/tablette)
+const TOUCH_K = IS_COARSE ? 1.7 : 1; // zones de préhension agrandies au doigt
+const SNAP_PX = 11 * TOUCH_K;          // rayon d'accroche en pixels écran
+if(IS_COARSE) document.body.classList.add('touch-mode');
+
+/* ============================== ETAT ============================== */
+let state = {
+  page:{ w:210, h:297, bg:null, bgIw:0, bgIh:0, grid:'none' },
+  objects:[],                 // {id,type,...,color}
+  tool:'select',
+  magnetism:true,
+  magnetStrength:1.3,
+  pencilColor:'#4a4a4a',
+  pencilWidth:0.4,
+  eraserRadius:4,
+  zoom:1,
+  pan:{x:60,y:40},
+  selectedId:null,
+  armedCodeCount:0, // 1/2/3 = un clic sur un segment y placera ce codage de longueur ; 0 = désarmé
+  angleMarkTicks:1, // nombre de traits pour le codage d'angle égal (rapporteur ou outil "Marquer angle")
+  magnifierEnabled:false, // loupe de précision pendant un tracé (activée par défaut au tactile plus bas)
+  ruler:      {active:false, x:40,  y:70,  angle:0,     len:20},
+  setsquare:  {active:false, x:40,  y:130, angle:0,     len:16},
+  compass:    {active:false, cx:105,cy:170, angle:-90,  r:4, locked:false},
+  protractor: {active:false, x:105, y:230, angle:0,     cursorAngle:60, rayLen:5},
+};
+let history = [];
+let hIdx = -1;
+let nextId = 1;
+
+/* couche raster pour le crayon (permet la gomme "pixel") */
+const raster = document.createElement('canvas');
+const rctx = raster.getContext('2d');
+
+function sizeRaster(){
+  raster.width = Math.max(1, Math.round(state.page.w*RASTER_RES));
+  raster.height = Math.max(1, Math.round(state.page.h*RASTER_RES));
+}
+sizeRaster();
+
+/* ============================== CANVAS PRINCIPAL ============================== */
+const stage = document.getElementById('stage');
+const ctx = stage.getContext('2d');
+const wrap = document.getElementById('canvasWrap');
+
+function resizeStage(){
+  stage.width = wrap.clientWidth;
+  stage.height = wrap.clientHeight;
+  render();
+}
+window.addEventListener('resize', resizeStage);
+
+/* Centre la feuille de travail dans la zone visible et ajuste le zoom pour qu'elle tienne
+   entièrement à l'écran par défaut (nouveau document, chargement initial). */
+function fitAndCenterPage(){
+  const availW = Math.max(50, stage.width - 40), availH = Math.max(50, stage.height - 40);
+  const zoomX = availW/(state.page.w*PXMM), zoomY = availH/(state.page.h*PXMM);
+  state.zoom = Math.max(0.25, Math.min(4, Math.min(zoomX, zoomY)));
+  const s = scalePx();
+  state.pan.x = (stage.width - state.page.w*s)/2;
+  state.pan.y = (stage.height - state.page.h*s)/2;
+  updateZoomHud();
+}
+
+/* Positionne le panneau latéral juste sous la barre d'outils réelle (2 lignes désormais),
+   quelle que soit sa hauteur exacte (thème, taille de police, largeur d'écran...). */
+function positionSidepanel(){
+  const tb = document.getElementById('topbar');
+  const sp = document.getElementById('sidepanel');
+  if(window.matchMedia('(max-width:780px)').matches){ sp.style.top = ''; return; } // tiroir mobile : géré en CSS
+  const h = tb.getBoundingClientRect().height;
+  sp.style.top = (h + 20) + 'px';
+}
+window.addEventListener('resize', positionSidepanel);
+window.addEventListener('orientationchange', ()=>setTimeout(positionSidepanel, 150));
+setTimeout(positionSidepanel, 50);
+
+/* ============================== TRANSFORM HELPERS ============================== */
+function scalePx(){ return PXMM*state.zoom; }
+function toScreen(xmm,ymm){
+  const s = scalePx();
+  return { x: state.pan.x + xmm*s, y: state.pan.y + ymm*s };
+}
+function toMM(xpx,ypx){
+  const s = scalePx();
+  return { x: (xpx-state.pan.x)/s, y: (ypx-state.pan.y)/s };
+}
+function mmLen(px){ return px/scalePx(); }
+
+/* ============================== HISTORIQUE (undo/redo) ============================== */
+function snapshot(){
+  return {
+    page: JSON.parse(JSON.stringify(state.page)),
+    objects: JSON.parse(JSON.stringify(state.objects)),
+    raster: raster.toDataURL()
+  };
+}
+function restoreSnapshot(snap){
+  state.page = JSON.parse(JSON.stringify(snap.page));
+  state.objects = JSON.parse(JSON.stringify(snap.objects));
+  sizeRaster();
+  const img = new Image();
+  img.onload=function(){ rctx.clearRect(0,0,raster.width,raster.height); rctx.drawImage(img,0,0); render(); };
+  img.src = snap.raster;
+}
+function commit(){
+  const snap = snapshot();
+  history = history.slice(0, hIdx+1);
+  history.push(snap);
+  hIdx = history.length-1;
+  if(history.length>60){ history.shift(); hIdx--; }
+  updateUndoButtons();
+}
+function undo(){
+  if(hIdx<=0) return;
+  hIdx--; restoreSnapshot(history[hIdx]); updateUndoButtons();
+}
+function redo(){
+  if(hIdx>=history.length-1) return;
+  hIdx++; restoreSnapshot(history[hIdx]); updateUndoButtons();
+}
+function updateUndoButtons(){
+  document.getElementById('btnUndo').disabled = hIdx<=0;
+  document.getElementById('btnRedo').disabled = hIdx>=history.length-1;
+}
+
+/* ============================== GEOMETRIE ============================== */
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+function closestOnSegment(p, a, b){
+  const abx=b.x-a.x, aby=b.y-a.y;
+  const len2 = abx*abx+aby*aby || 1e-9;
+  let t = ((p.x-a.x)*abx + (p.y-a.y)*aby)/len2;
+  t = Math.max(0, Math.min(1, t));
+  return { x:a.x+abx*t, y:a.y+aby*t };
+}
+function closestOnCircle(p, c, r){
+  const d = dist(p,c) || 1e-9;
+  return { x: c.x + (p.x-c.x)/d*r, y: c.y + (p.y-c.y)/d*r };
+}
+
+/* ---- intersections géométriques exactes entre objets (droite/droite, droite/cercle, cercle/cercle),
+   utilisées pour créer un point d'intersection réel et magnétique. ---- */
+function segSegIntersection(p1,p2,p3,p4){
+  const d1x=p2.x-p1.x, d1y=p2.y-p1.y, d2x=p4.x-p3.x, d2y=p4.y-p3.y;
+  const denom = d1x*d2y - d1y*d2x;
+  if(Math.abs(denom) < 1e-9) return null;
+  const t = ((p3.x-p1.x)*d2y - (p3.y-p1.y)*d2x)/denom;
+  const u = ((p3.x-p1.x)*d1y - (p3.y-p1.y)*d1x)/denom;
+  if(t<0||t>1||u<0||u>1) return null;
+  return { x:p1.x+d1x*t, y:p1.y+d1y*t };
+}
+function segCircleIntersections(a,b,c,r){
+  const dx=b.x-a.x, dy=b.y-a.y;
+  const fx=a.x-c.x, fy=a.y-c.y;
+  const A = dx*dx+dy*dy;
+  if(A<1e-9) return [];
+  const B = 2*(fx*dx+fy*dy);
+  const C = fx*fx+fy*fy-r*r;
+  const disc = B*B-4*A*C;
+  if(disc<0) return [];
+  const sq = Math.sqrt(disc);
+  const pts=[];
+  for(const t of [(-B-sq)/(2*A), (-B+sq)/(2*A)]){
+    if(t>=0 && t<=1) pts.push({x:a.x+dx*t, y:a.y+dy*t});
+  }
+  return pts;
+}
+function circleCircleIntersections(c1,r1,c2,r2){
+  const dx=c2.x-c1.x, dy=c2.y-c1.y;
+  const d = Math.hypot(dx,dy);
+  if(d<1e-9 || d>r1+r2 || d<Math.abs(r1-r2)) return [];
+  const a = (r1*r1-r2*r2+d*d)/(2*d);
+  const h2 = r1*r1-a*a;
+  if(h2<0) return [];
+  const h = Math.sqrt(h2);
+  const xm=c1.x+a*dx/d, ym=c1.y+a*dy/d;
+  const s1={x:xm+h*dy/d, y:ym-h*dx/d}, s2={x:xm-h*dy/d, y:ym+h*dx/d};
+  return h<1e-9 ? [s1] : [s1,s2];
+}
+/* segments (dont chaque tronçon des tracés libres et arcs de compas) + cercles de tout le document,
+   plus les bords des instruments actuellement affichés — pour chercher des intersections dessus */
+function geometryPrimitives(excludeId){
+  const segs=[], circles=[];
+  for(const o of state.objects){
+    if(o.id===excludeId) continue;
+    if(o.type==='segment') segs.push({id:o.id, a:{x:o.x1,y:o.y1}, b:{x:o.x2,y:o.y2}});
+    else if(o.type==='circle') circles.push({id:o.id, c:{x:o.cx,y:o.cy}, r:o.r});
+    else if(o.type==='stroke'){ for(let k=0;k<o.pts.length-1;k++) segs.push({id:o.id, a:o.pts[k], b:o.pts[k+1]}); }
+  }
+  for(const e of activeToolEdgeSegments()) segs.push({id:'__tool__', a:{x:e.x1,y:e.y1}, b:{x:e.x2,y:e.y2}});
+  return {segs, circles};
+}
+/* renvoie le point d'intersection le plus proche de mmPoint (entre deux objets DIFFÉRENTS), sous le seuil */
+function findNearbyIntersection(mmPoint, thresholdMm, excludeId){
+  const {segs, circles} = geometryPrimitives(excludeId);
+  let best=null, bd=thresholdMm;
+  for(let i=0;i<segs.length;i++){
+    for(let j=i+1;j<segs.length;j++){
+      if(segs[i].id===segs[j].id) continue;
+      const p = segSegIntersection(segs[i].a,segs[i].b,segs[j].a,segs[j].b);
+      if(p){ const d=dist(mmPoint,p); if(d<bd){ bd=d; best=p; } }
+    }
+  }
+  for(const s of segs){
+    for(const c of circles){
+      if(s.id===c.id) continue;
+      for(const p of segCircleIntersections(s.a,s.b,c.c,c.r)){ const d=dist(mmPoint,p); if(d<bd){ bd=d; best=p; } }
+    }
+  }
+  for(let i=0;i<circles.length;i++){
+    for(let j=i+1;j<circles.length;j++){
+      if(circles[i].id===circles[j].id) continue;
+      for(const p of circleCircleIntersections(circles[i].c,circles[i].r,circles[j].c,circles[j].r)){ const d=dist(mmPoint,p); if(d<bd){ bd=d; best=p; } }
+    }
+  }
+  return best ? {p:best, d:bd} : null;
+}
+
+/* Détection automatique d'un angle "à main levée" : trouve deux traits DIFFÉRENTS qui se rencontrent
+   près du clic (sommet partagé ou croisement), et calcule l'angle entre eux — pour marquer un angle
+   sans avoir à positionner le rapporteur précisément. */
+function findAngleAtPoint(mmPoint, thresholdMm){
+  const {segs} = geometryPrimitives();
+  const candidates = [];
+  for(const s of segs){
+    const c = closestOnSegment(mmPoint, s.a, s.b);
+    const d = dist(mmPoint, c);
+    if(d < thresholdMm) candidates.push({...s, closest:c, d});
+  }
+  if(candidates.length < 2) return null;
+  candidates.sort((a,b)=>a.d-b.d);
+  const approxVertex = candidates[0].closest;
+  const picked = [];
+  for(const c of candidates){
+    if(dist(c.closest, approxVertex) < thresholdMm*1.3 && !picked.some(p=>p.id===c.id)){
+      picked.push(c);
+      if(picked.length===2) break;
+    }
+  }
+  if(picked.length < 2) return null;
+  // sommet EXACT plutôt qu'approché : extrémité partagée par les deux traits en priorité (cas le plus
+  // courant : deux côtés d'une figure), sinon leur intersection exacte, sinon le point projeté du clic.
+  const [s1,s2] = picked;
+  let vertex = approxVertex;
+  let found = false;
+  for(const e1 of [s1.a,s1.b]){
+    for(const e2 of [s2.a,s2.b]){
+      if(dist(e1,e2) < thresholdMm*1.3){ vertex = {x:(e1.x+e2.x)/2, y:(e1.y+e2.y)/2}; found = true; break; }
+    }
+    if(found) break;
+  }
+  if(!found){
+    const inter = segSegIntersection(s1.a,s1.b,s2.a,s2.b);
+    if(inter) vertex = inter;
+  }
+  function rayAngleFrom(seg){
+    const dA = dist(vertex, seg.a), dB = dist(vertex, seg.b);
+    const far = dA>dB ? seg.a : seg.b;
+    return Math.atan2(far.y-vertex.y, far.x-vertex.x);
+  }
+  const a1 = rayAngleFrom(s1);
+  const a2 = rayAngleFrom(s2);
+  const sweep = Math.atan2(Math.sin(a2-a1), Math.cos(a2-a1));
+  return { x:vertex.x, y:vertex.y, a1, sweep };
+}
+
+/* accroche magnétique : renvoie {x,y} le plus proche d'un objet existant si sous le seuil */
+function findSnap(mmPoint, excludeId){
+  if(!state.magnetism) return null;
+  const thresholdMm = mmLen(SNAP_PX * state.magnetStrength);
+  let best=null, bestD=thresholdMm;
+  for(const o of state.objects){
+    if(o.id===excludeId) continue;
+    let cand=null;
+    if(o.type==='point') cand={x:o.x,y:o.y};
+    else if(o.type==='segment'){
+      cand = closestOnSegment(mmPoint,{x:o.x1,y:o.y1},{x:o.x2,y:o.y2});
+      const d1=dist(mmPoint,{x:o.x1,y:o.y1}), d2=dist(mmPoint,{x:o.x2,y:o.y2});
+      if(d1<dist(mmPoint,cand)) cand={x:o.x1,y:o.y1};
+      if(d2<dist(mmPoint,cand)) cand={x:o.x2,y:o.y2};
+    } else if(o.type==='circle'){
+      cand = closestOnCircle(mmPoint, {x:o.cx,y:o.cy}, o.r);
+      if(dist(mmPoint,{x:o.cx,y:o.cy}) < dist(mmPoint,cand)) cand={x:o.cx,y:o.cy};
+    } else if(o.type==='stroke'){
+      // accroche sur toute la longueur du tracé (comme un segment), pas seulement ses deux bouts
+      let localBest=null, localBd=Infinity;
+      for(let k=0;k<o.pts.length-1;k++){
+        const c = closestOnSegment(mmPoint, o.pts[k], o.pts[k+1]);
+        const d = dist(mmPoint,c);
+        if(d<localBd){ localBd=d; localBest=c; }
+      }
+      cand = localBest;
+    }
+    if(!cand) continue;
+    const d = dist(mmPoint,cand);
+    if(d<bestD){ bestD=d; best=cand; }
+  }
+  // aimantation vers les bords des instruments eux-mêmes (règle/équerre) : permet d'accrocher
+  // la pointe du compas, le sommet du rapporteur, un point ou un tracé, pile sur un outil affiché.
+  for(const seg of activeToolEdgeSegments()){
+    let cand = closestOnSegment(mmPoint, {x:seg.x1,y:seg.y1}, {x:seg.x2,y:seg.y2});
+    const d1=dist(mmPoint,{x:seg.x1,y:seg.y1}), d2=dist(mmPoint,{x:seg.x2,y:seg.y2});
+    if(d1<dist(mmPoint,cand)) cand={x:seg.x1,y:seg.y1};
+    if(d2<dist(mmPoint,cand)) cand={x:seg.x2,y:seg.y2};
+    const d = dist(mmPoint,cand);
+    if(d<bestD){ bestD=d; best=cand; }
+  }
+  // NOUVEAU : accroche aux points d'intersection entre deux objets différents (droites, cercles,
+  // tracés) — un point placé là devient à son tour magnétique, comme n'importe quel autre point.
+  const inter = findNearbyIntersection(mmPoint, bestD, excludeId);
+  if(inter){ bestD = inter.d; best = inter.p; }
+  return best;
+}
+
+/* ============================== OBJETS ============================== */
+function addObject(obj){ obj.id = nextId++; obj.color = obj.color||state.pencilColor; state.objects.push(obj); return obj; }
+function removeObject(id){ state.objects = state.objects.filter(o=>o.id!==id); if(state.selectedId===id) state.selectedId=null; }
+function hitTestObject(mmPoint){
+  const thr = mmLen(SNAP_PX);
+  for(let i=state.objects.length-1;i>=0;i--){
+    const o = state.objects[i];
+    if(o.type==='point'){ if(dist(mmPoint,o)<thr*1.4) return o; }
+    else if(o.type==='segment'){ if(dist(mmPoint, closestOnSegment(mmPoint,{x:o.x1,y:o.y1},{x:o.x2,y:o.y2}))<thr) return o; }
+    else if(o.type==='circle'){ if(Math.abs(dist(mmPoint,{x:o.cx,y:o.cy})-o.r)<thr) return o; }
+    else if(o.type==='stroke'){
+      for(let k=0;k<o.pts.length-1;k++){
+        if(dist(mmPoint, closestOnSegment(mmPoint,o.pts[k],o.pts[k+1])) < thr) return o;
+      }
+    }
+    else if(o.type==='angleMark'){
+      if(o.rightAngle){
+        const dd = 6;
+        const d0 = dist(mmPoint, {x:o.x,y:o.y});
+        if(d0 <= dd*1.6){
+          const a = Math.atan2(mmPoint.y-o.y, mmPoint.x-o.x);
+          const rel = Math.atan2(Math.sin(a-o.a1), Math.cos(a-o.a1));
+          const within = o.sweep>=0 ? (rel>=-0.1 && rel<=o.sweep+0.1) : (rel<=0.1 && rel>=o.sweep-0.1);
+          if(within) return o;
+        }
+      } else {
+        const R = 9;
+        const d = dist(mmPoint, {x:o.x,y:o.y});
+        if(Math.abs(d-R) < thr){
+          const a = Math.atan2(mmPoint.y-o.y, mmPoint.x-o.x);
+          const rel = Math.atan2(Math.sin(a-o.a1), Math.cos(a-o.a1));
+          const within = o.sweep>=0 ? (rel>=-0.06 && rel<=o.sweep+0.06) : (rel<=0.06 && rel>=o.sweep-0.06);
+          if(within) return o;
+        }
+      }
+    }
+  }
+  return null;
+}
+function translateObject(o, dx, dy){
+  if(o.type==='point'){ o.x+=dx; o.y+=dy; }
+  else if(o.type==='segment'){ o.x1+=dx;o.y1+=dy;o.x2+=dx;o.y2+=dy; }
+  else if(o.type==='circle'){ o.cx+=dx; o.cy+=dy; }
+  else if(o.type==='stroke'){ o.pts.forEach(p=>{p.x+=dx;p.y+=dy;}); }
+  else if(o.type==='angleMark'){ o.x+=dx; o.y+=dy; }
+}
+
+/* ============================== LOUPE DE PRÉCISION ============================== */
+let lastPointerScreen = null; // dernière position écran connue du doigt/curseur
+const loupeCanvas = document.getElementById('loupeCanvas');
+const loupeCtx = loupeCanvas.getContext('2d');
+function updateLoupe(sx, sy){
+  const size = loupeCanvas.width;      // taille d'affichage de la loupe (150px)
+  const srcSize = 60;                  // zone source prélevée sur le canevas (60px -> grossissement 2,5x)
+  loupeCtx.clearRect(0,0,size,size);
+  loupeCtx.save();
+  loupeCtx.beginPath(); loupeCtx.arc(size/2,size/2,size/2-2,0,7); loupeCtx.clip();
+  loupeCtx.fillStyle='#fff'; loupeCtx.fillRect(0,0,size,size);
+  // on recopie directement depuis le canevas principal déjà dessiné : pas besoin de tout re-render
+  loupeCtx.drawImage(stage, sx-srcSize/2, sy-srcSize/2, srcSize, srcSize, 0, 0, size, size);
+  loupeCtx.restore();
+  // réticule au centre, pile sur le point réellement touché
+  loupeCtx.strokeStyle='rgba(198,91,60,0.95)'; loupeCtx.lineWidth=1.5;
+  loupeCtx.beginPath(); loupeCtx.moveTo(size/2-9,size/2); loupeCtx.lineTo(size/2+9,size/2); loupeCtx.stroke();
+  loupeCtx.beginPath(); loupeCtx.moveTo(size/2,size/2-9); loupeCtx.lineTo(size/2,size/2+9); loupeCtx.stroke();
+
+  // décalée au-dessus du doigt pour ne jamais être cachée par lui (repasse en dessous près du bord haut)
+  let lx = sx-size/2, ly = sy-size-42;
+  if(ly < 8) ly = sy+42;
+  lx = Math.max(6, Math.min(wrap.clientWidth-size-6, lx));
+  loupeCanvas.style.left = lx+'px';
+  loupeCanvas.style.top = ly+'px';
+  loupeCanvas.style.display='block';
+}
+function hideLoupe(){ loupeCanvas.style.display='none'; }
+
+/* ============================== RENDU ============================== */
+function render(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,stage.width,stage.height);
+
+  const s = scalePx();
+  const tl = toScreen(0,0);
+
+  // ombre + page
+  ctx.save();
+  ctx.shadowColor='#00000066'; ctx.shadowBlur=18; ctx.shadowOffsetY=6;
+  ctx.fillStyle = '#fffdf7';
+  ctx.fillRect(tl.x, tl.y, state.page.w*s, state.page.h*s);
+  ctx.restore();
+
+  // feuille à carreaux / réglure (générée, redessinée à toute échelle)
+  if(state.page.grid && state.page.grid!=='none') drawGrid();
+
+  // image importée
+  if(state.page.bg){
+    ctx.drawImage(state.page.bg, tl.x, tl.y, state.page.w*s, state.page.h*s);
+  }
+
+  // raster (traits crayon)
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(raster, tl.x, tl.y, state.page.w*s, state.page.h*s);
+
+  // bordure page
+  ctx.strokeStyle='#c9c2ab'; ctx.lineWidth=1;
+  ctx.strokeRect(tl.x, tl.y, state.page.w*s, state.page.h*s);
+
+  // objets vectoriels
+  for(const o of state.objects) drawObject(o);
+
+  // outils
+  if(state.ruler.active) drawLinearTool(state.ruler, 30, 1);
+  if(state.setsquare.active) drawSetSquare(state.setsquare);
+  if(state.compass.active) drawCompass(state.compass);
+  if(state.protractor.active) drawProtractor(state.protractor);
+
+  // preview en cours
+  if(drag && drag.preview) drag.preview();
+
+  // aperçu de la construction d'angle en 3 clics (sommet -> côté 1 -> côté 2)
+  if(state.tool==='anglemark' && state.angleMarkStep>0 && state.angleMarkPending){
+    const vs = toScreen(state.angleMarkPending.vertex.x, state.angleMarkPending.vertex.y);
+    ctx.save();
+    ctx.fillStyle='#c65b3c';
+    ctx.beginPath(); ctx.arc(vs.x,vs.y,4,0,7); ctx.fill();
+    ctx.strokeStyle='#c65b3c'; ctx.setLineDash([4,4]); ctx.lineWidth=1.4;
+    if(state.angleMarkPending.p1){
+      const p1s = toScreen(state.angleMarkPending.p1.x, state.angleMarkPending.p1.y);
+      ctx.beginPath(); ctx.moveTo(vs.x,vs.y); ctx.lineTo(p1s.x,p1s.y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p1s.x,p1s.y,3.5,0,7); ctx.fill();
+    }
+    if(state.angleMarkPreviewPt){
+      const ps = toScreen(state.angleMarkPreviewPt.x, state.angleMarkPreviewPt.y);
+      ctx.globalAlpha=0.6;
+      ctx.beginPath(); ctx.moveTo(vs.x,vs.y); ctx.lineTo(ps.x,ps.y); ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // témoin visuel du magnétisme : un anneau pulsant apparaît sur le point/trait qui "attire"
+  // l'outil en cours de déplacement — pour que l'accroche magnétique se voie vraiment.
+  if(magnetHighlight){
+    const hs = toScreen(magnetHighlight.x, magnetHighlight.y);
+    const pulse = 5 + 3*Math.sin(Date.now()/160);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34,163,122,0.9)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(hs.x, hs.y, 10+pulse, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(34,163,122,0.9)';
+    ctx.beginPath(); ctx.arc(hs.x, hs.y, 3, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  // loupe de précision : visible dès qu'un geste de tracé/déplacement est en cours, sur toute la
+  // scène déjà dessinée ci-dessus (donc centralisé ici plutôt que dans chaque mode de glissement)
+  if(state.magnifierEnabled && drag && lastPointerScreen){
+    updateLoupe(lastPointerScreen.x, lastPointerScreen.y);
+  } else {
+    hideLoupe();
+  }
+}
+
+
+function drawGrid(){
+  const s = scalePx();
+  const tl = toScreen(0,0);
+  const w = state.page.w, h = state.page.h;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(tl.x,tl.y,w*s,h*s); ctx.clip();
+
+  if(state.page.grid==='petits' || state.page.grid==='grands'){
+    const step = state.page.grid==='petits' ? 5 : 8;
+    ctx.strokeStyle = '#bcd7ec'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let x=0; x<=w+0.001; x+=step){ const a=toScreen(x,0), b=toScreen(x,h); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
+    for(let y=0; y<=h+0.001; y+=step){ const a=toScreen(0,y), b=toScreen(w,y); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
+    ctx.stroke();
+  } else if(state.page.grid==='seyes'){
+    // réglure Seyès : lignes horizontales tous les 2 mm, plus marquées tous les 8 mm, marge verticale rouge
+    ctx.strokeStyle = '#cfe0f0';
+    ctx.beginPath();
+    for(let y=0; y<=h+0.001; y+=2){
+      ctx.lineWidth = (Math.round(y) % 8 === 0) ? 1.1 : 0.6;
+      const a=toScreen(0,y), b=toScreen(w,y);
+      ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#cfe0f0'; ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    for(let x=0; x<=w+0.001; x+=8){ const a=toScreen(x,0), b=toScreen(x,h); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
+    ctx.stroke();
+    if(w>34){
+      ctx.strokeStyle='#d98a8a'; ctx.lineWidth=1.1;
+      const a=toScreen(30,0), b=toScreen(30,h);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawObject(o){
+  const sel = o.id===state.selectedId;
+  ctx.save();
+  if(o.type==='point'){
+    const p = toScreen(o.x,o.y);
+    ctx.fillStyle = o.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y, sel?5:3.4, 0, 7); ctx.fill();
+    if(sel){ ctx.strokeStyle=state.accentSel||'#c65b3c'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p.x,p.y,8,0,7); ctx.stroke(); }
+  } else if(o.type==='segment'){
+    const a=toScreen(o.x1,o.y1), b=toScreen(o.x2,o.y2);
+    ctx.strokeStyle=o.color; ctx.lineWidth = sel?2.6:1.6; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    if(o.codes && o.codes.length) drawLengthTicks({x:o.x1,y:o.y1},{x:o.x2,y:o.y2}, o.codes, o.color);
+    if(o.endMarks) drawSegmentEndMarks({x:o.x1,y:o.y1},{x:o.x2,y:o.y2}, o.color);
+    if(sel){ ctx.fillStyle='#c65b3c'; [a,b].forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill();}); }
+  } else if(o.type==='circle'){
+    const c=toScreen(o.cx,o.cy);
+    ctx.strokeStyle=o.color; ctx.lineWidth = sel?2.4:1.5;
+    ctx.beginPath(); ctx.arc(c.x,c.y, o.r*scalePx(), 0, 7); ctx.stroke();
+    ctx.fillStyle=o.color;
+    ctx.beginPath(); ctx.arc(c.x,c.y,2.2,0,7); ctx.fill();
+    if(sel){ ctx.strokeStyle='#c65b3c88'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.arc(c.x,c.y,o.r*scalePx()+4,0,7); ctx.stroke(); ctx.setLineDash([]); }
+  } else if(o.type==='stroke'){
+    if(o.pts.length>=2){
+      if(sel){
+        ctx.strokeStyle='#c65b3c66'; ctx.lineWidth=(o.width||1.1)*scalePx()+7; ctx.lineJoin='round'; ctx.lineCap='round';
+        ctx.beginPath();
+        o.pts.forEach((p,i)=>{const s=toScreen(p.x,p.y); i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y);});
+        ctx.stroke();
+      }
+      ctx.strokeStyle=o.color; ctx.lineWidth=(o.width||1.1)*scalePx(); ctx.lineJoin='round'; ctx.lineCap='round';
+      ctx.beginPath();
+      o.pts.forEach((p,i)=>{const s=toScreen(p.x,p.y); i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y);});
+      ctx.stroke();
+    } else if(o.pts.length===1){
+      const s = toScreen(o.pts[0].x,o.pts[0].y);
+      ctx.fillStyle=o.color;
+      ctx.beginPath(); ctx.arc(s.x,s.y,(o.width||1.1)*scalePx()/2,0,7); ctx.fill();
+    }
+  } else if(o.type==='angleMark'){
+    drawAngleMark(o, sel);
+  }
+  ctx.restore();
+}
+
+/* ---- codages géométriques : traits d'égalité de longueur (plusieurs, placés librement le long
+   du segment via leur position paramétrique t de 0 à 1), marques d'extrémité de segment,
+   arcs d'égalité d'angle (façon notation de manuel scolaire) ---- */
+function drawLengthTicks(a, b, codes, color){
+  if(!codes || !codes.length) return;
+  const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+  const ux=dx/len, uy=dy/len, px=-uy, py=ux;
+  const tickLenMm = 3.2, spacingMm = 1.7;
+  ctx.save();
+  ctx.strokeStyle = color||'#c65b3c'; ctx.lineWidth = 1.8; ctx.lineCap='round';
+  for(const cd of codes){
+    const t = Math.max(0, Math.min(1, cd.t));
+    const baseX = a.x+dx*t, baseY = a.y+dy*t;
+    const count = cd.count||1;
+    for(let k=0;k<count;k++){
+      const offset = (k-(count-1)/2)*spacingMm;
+      const cx = baseX+ux*offset, cy = baseY+uy*offset;
+      const p1 = toScreen(cx-px*tickLenMm, cy-py*tickLenMm);
+      const p2 = toScreen(cx+px*tickLenMm, cy+py*tickLenMm);
+      ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawSegmentEndMarks(a, b, color){
+  const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+  const ux=dx/len, uy=dy/len, px=-uy, py=ux;
+  const tickLenMm = 2.6;
+  ctx.save();
+  ctx.strokeStyle = color||'#333'; ctx.lineWidth = 1.6; ctx.lineCap='round';
+  for(const p of [a,b]){
+    const p1 = toScreen(p.x-px*tickLenMm, p.y-py*tickLenMm);
+    const p2 = toScreen(p.x+px*tickLenMm, p.y+py*tickLenMm);
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawAngleMark(o, sel){
+  if(o.rightAngle){ drawRightAngleMark(o, sel); return; }
+  const s = scalePx();
+  const c = toScreen(o.x, o.y);
+  const R = 9*s;
+  const steps = 24;
+  ctx.save();
+  ctx.strokeStyle = o.color||'#c65b3c'; ctx.lineWidth = sel?2.4:1.6;
+  ctx.beginPath();
+  for(let i=0;i<=steps;i++){
+    const a = o.a1 + o.sweep*(i/steps);
+    const x = c.x+Math.cos(a)*R, y = c.y+Math.sin(a)*R;
+    i? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  }
+  ctx.stroke();
+  const midA = o.a1 + o.sweep/2;
+  // typeof===0 doit rester 0 (aucun codage) : "o.ticks||1" transformerait 0 en 1 par erreur
+  const count = (typeof o.ticks==='number') ? o.ticks : 1;
+  for(let k=0;k<count;k++){
+    const off = (k-(count-1)/2)*(7*Math.PI/180);
+    const a = midA+off;
+    const p1 = {x:c.x+Math.cos(a)*(R-4), y:c.y+Math.sin(a)*(R-4)};
+    const p2 = {x:c.x+Math.cos(a)*(R+4), y:c.y+Math.sin(a)*(R+4)};
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+  }
+  if(sel){
+    ctx.strokeStyle='#c65b3c66'; ctx.setLineDash([3,3]); ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(c.x+Math.cos(o.a1)*R, c.y+Math.sin(o.a1)*R); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(c.x+Math.cos(o.a1+o.sweep)*R, c.y+Math.sin(o.a1+o.sweep)*R); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+/* codage classique de l'angle droit : petit carré dans le coin, formé par les deux côtés de l'angle */
+function drawRightAngleMark(o, sel){
+  const s = scalePx();
+  const c = toScreen(o.x, o.y);
+  const d = 6*s;
+  const dir1 = {x:Math.cos(o.a1), y:Math.sin(o.a1)};
+  const dir2 = {x:Math.cos(o.a1+o.sweep), y:Math.sin(o.a1+o.sweep)};
+  const p1 = {x:c.x+dir1.x*d, y:c.y+dir1.y*d};
+  const p2 = {x:p1.x+dir2.x*d, y:p1.y+dir2.y*d};
+  const p3 = {x:c.x+dir2.x*d, y:c.y+dir2.y*d};
+  ctx.save();
+  ctx.strokeStyle = o.color||'#c65b3c'; ctx.lineWidth = sel?2.4:1.6; ctx.lineJoin='miter'; ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y);
+  ctx.stroke();
+  if(sel){
+    ctx.strokeStyle='#c65b3c66'; ctx.setLineDash([3,3]); ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(c.x+dir1.x*d*1.6, c.y+dir1.y*d*1.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(c.x+dir2.x*d*1.6, c.y+dir2.y*d*1.6); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+/* ---- icône de poignée de rotation (flèche circulaire), dessinée dans le repère courant ---- */
+function drawRotateHandle(x,y){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.beginPath(); ctx.arc(0,0,9,0,7);
+  ctx.fillStyle='rgba(47,111,214,0.92)';
+  ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.lineCap='round';
+  const endA = Math.PI*1.35;
+  ctx.beginPath(); ctx.arc(0,0,5, -Math.PI*0.15, endA, false); ctx.stroke();
+  const ex=Math.cos(endA)*5, ey=Math.sin(endA)*5;
+  const tangent = endA+Math.PI/2;
+  ctx.beginPath();
+  ctx.moveTo(ex + Math.cos(tangent)*2.6, ey+Math.sin(tangent)*2.6);
+  ctx.lineTo(ex - Math.cos(tangent)*2.6, ey-Math.sin(tangent)*2.6);
+  ctx.lineTo(ex + Math.cos(endA)*3.2, ey+Math.sin(endA)*3.2);
+  ctx.closePath();
+  ctx.fillStyle='#fff'; ctx.fill();
+  ctx.restore();
+}
+
+/* ---- outil linéaire générique (règle) : bord de traçage de (0,0) à (len,0) en repère local, corps de largeur W du côté +y ---- */
+function drawLinearTool(t, Wmm, side){
+  const s = scalePx();
+  ctx.save();
+  const o = toScreen(t.x,t.y);
+  ctx.translate(o.x,o.y);
+  ctx.rotate(t.angle);
+  const Lpx = t.len*10*s;
+  const Wpx = Wmm*s;
+  const grad = ctx.createLinearGradient(0,0,0,side*Wpx);
+  grad.addColorStop(0,'rgba(255,250,230,0.58)');
+  grad.addColorStop(1,'rgba(230,218,185,0.4)');
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = 'rgba(120,95,50,0.55)';
+  ctx.lineWidth=1.1;
+  ctx.beginPath(); ctx.rect(0, 0, Lpx, side*Wpx); ctx.fill(); ctx.stroke();
+  drawGraduations(Lpx, t.len*10, side, Wpx);
+  drawRotateHandle(Lpx, side*Wpx/2);
+  ctx.restore();
+}
+
+/* ---- graduations façon vraie règle : traits cm/0,5cm/mm + chiffres qui ne dépassent jamais le corps de l'outil,
+       avec un pas d'affichage des chiffres qui s'adapte automatiquement si l'outil est trop petit à l'écran ---- */
+function drawGraduations(Lpx, totalMm, side, Wpx){
+  const mmPx = scalePx();
+  ctx.save();
+  ctx.beginPath();
+  if(side>=0) ctx.rect(0,0,Lpx,Wpx); else ctx.rect(0,-Wpx,Lpx,Wpx);
+  ctx.clip();
+
+  const pxPerCm = mmPx*10;
+  let labelStepCm;
+  if(pxPerCm < 12) labelStepCm = 0;        // trop petit : plus aucun chiffre, juste les traits
+  else if(pxPerCm < 16) labelStepCm = 10;
+  else if(pxPerCm < 24) labelStepCm = 5;
+  else if(pxPerCm < 34) labelStepCm = 2;
+  else labelStepCm = 1;
+
+  ctx.strokeStyle='#3a3a3a'; ctx.fillStyle='#2a2a2a';
+  const fontPx = Math.max(7, Math.min(9, Wpx*0.24));
+  ctx.font = fontPx+'px Arial';
+  ctx.textAlign='center';
+  for(let mm=0; mm<=totalMm+0.001; mm++){
+    const x = mm*mmPx;
+    let h;
+    if(mm % 10 === 0) h = Wpx*0.42;
+    else if(mm % 5 === 0) h = Wpx*0.28;
+    else h = Wpx*0.15;
+    ctx.lineWidth = (mm%10===0)?1.2:0.7;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, side*h); ctx.stroke();
+    const cm = mm/10;
+    if(mm % 10 === 0 && cm>0 && labelStepCm>0 && cm % labelStepCm === 0){
+      ctx.save(); ctx.translate(x, side*(h+fontPx*0.9)); ctx.fillText(String(cm), 0, 0); ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function drawSetSquare(t){
+  const s = scalePx();
+  const Lpx = t.len*10*s;   // grande base graduée
+  const Hpx = t.len*10*s*0.62;
+  ctx.save();
+  const o = toScreen(t.x,t.y);
+  ctx.translate(o.x,o.y);
+  ctx.rotate(t.angle);
+  const grad = ctx.createLinearGradient(0,0,0,-Hpx);
+  grad.addColorStop(0,'rgba(212,232,255,0.52)');
+  grad.addColorStop(1,'rgba(182,207,238,0.36)');
+  ctx.fillStyle=grad;
+  ctx.strokeStyle='rgba(60,90,130,0.6)'; ctx.lineWidth=1.1;
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.lineTo(Lpx,0); ctx.lineTo(0,-Hpx); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // découpe sur la forme réelle du triangle (et pas un simple rectangle) : sans ça, les graduations
+  // et les chiffres près de l'hypoténuse dépassaient visiblement du corps de l'équerre.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0,0); ctx.lineTo(Lpx,0); ctx.lineTo(0,-Hpx); ctx.closePath();
+  ctx.clip();
+  drawGraduations(Lpx, t.len*10, -1, Hpx*0.42);
+  ctx.restore();
+  // poignée de rotation : juste à l'extérieur du sommet de l'angle droit (zone la plus naturelle à pincer)
+  drawRotateHandle(-8*s, 8*s);
+  ctx.restore();
+}
+
+function drawCompass(t){
+  const s = scalePx();
+  const pivot = toScreen(t.cx,t.cy);
+  const tipMM = { x: t.cx + t.r*10*Math.cos(t.angle), y: t.cy + t.r*10*Math.sin(t.angle) };
+  const tip = toScreen(tipMM.x,tipMM.y);
+  const midx=(pivot.x+tip.x)/2, midy=(pivot.y+tip.y)/2;
+  const spread = Math.hypot(tip.x-pivot.x, tip.y-pivot.y);
+  const apexH = Math.min(70, Math.max(28, 26+spread*0.12));
+  const hinge = { x:midx, y: midy-apexH };
+
+  ctx.save();
+  // aperçu du cercle (discret, pointillé fin)
+  ctx.strokeStyle='rgba(120,70,50,0.5)'; ctx.setLineDash([4,4]); ctx.lineWidth=1.1;
+  ctx.beginPath(); ctx.arc(pivot.x,pivot.y, t.r*10*s, 0, 7); ctx.stroke();
+  ctx.setLineDash([]);
+
+  function leg(fx,fy,tx,ty,w0,w1){
+    const dx=tx-fx, dy=ty-fy, len=Math.hypot(dx,dy)||1;
+    const nx=-dy/len, ny=dx/len;
+    ctx.beginPath();
+    ctx.moveTo(fx+nx*w0, fy+ny*w0);
+    ctx.lineTo(tx+nx*w1, ty+ny*w1);
+    ctx.lineTo(tx-nx*w1, ty-ny*w1);
+    ctx.lineTo(fx-nx*w0, fy-ny*w0);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(fx+nx*w0,fy+ny*w0,fx-nx*w0,fy-ny*w0);
+    g.addColorStop(0,'#f2f4f6'); g.addColorStop(0.5,'#9aa0a8'); g.addColorStop(1,'#f2f4f6');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(40,40,45,0.35)'; ctx.lineWidth=0.6; ctx.stroke();
+  }
+  leg(hinge.x,hinge.y, pivot.x,pivot.y, 4.5, 1);
+  leg(hinge.x,hinge.y, tip.x,tip.y, 4.5, 1);
+
+  // molette de réglage moletée, à mi-jambe côté crayon (rouge = écartement verrouillé)
+  const wt=0.42, wx=hinge.x+(tip.x-hinge.x)*wt, wy=hinge.y+(tip.y-hinge.y)*wt;
+  ctx.save(); ctx.translate(wx,wy);
+  ctx.beginPath(); ctx.arc(0,0,4.2,0,7);
+  ctx.fillStyle = t.locked ? '#d9695a' : '#c9a544';
+  ctx.fill(); ctx.strokeStyle = t.locked ? '#8a3226' : '#8a7226'; ctx.lineWidth=0.8; ctx.stroke();
+  for(let k=0;k<8;k++){ const a=k*Math.PI/4;
+    ctx.beginPath(); ctx.moveTo(Math.cos(a)*2.6,Math.sin(a)*2.6); ctx.lineTo(Math.cos(a)*4.2,Math.sin(a)*4.2);
+    ctx.strokeStyle = t.locked ? '#8a3226' : '#8a7226'; ctx.lineWidth=0.6; ctx.stroke();
+  }
+  if(t.locked){
+    ctx.fillStyle='#fff'; ctx.font='bold 6px Arial'; ctx.textAlign='center';
+    ctx.fillText('🔒', 0, 2);
+  }
+  ctx.restore();
+
+  // charnière
+  ctx.beginPath(); ctx.arc(hinge.x,hinge.y,5,0,7);
+  const hg = ctx.createRadialGradient(hinge.x-1.5,hinge.y-1.5,0.5,hinge.x,hinge.y,5);
+  hg.addColorStop(0,'#ffffff'); hg.addColorStop(1,'#9aa0a8');
+  ctx.fillStyle=hg; ctx.fill(); ctx.strokeStyle='#6a7078'; ctx.lineWidth=0.8; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hinge.x-2.4,hinge.y); ctx.lineTo(hinge.x+2.4,hinge.y); ctx.strokeStyle='#6a7078'; ctx.lineWidth=0.8; ctx.stroke();
+
+  // pointe sèche
+  ctx.beginPath(); ctx.moveTo(pivot.x,pivot.y-4); ctx.lineTo(pivot.x-1.6,pivot.y+3); ctx.lineTo(pivot.x+1.6,pivot.y+3); ctx.closePath();
+  ctx.fillStyle='#4a4e55'; ctx.fill();
+  ctx.beginPath(); ctx.arc(pivot.x,pivot.y,7,0,7); ctx.strokeStyle='rgba(47,111,214,0.5)'; ctx.lineWidth=1.3; ctx.stroke();
+
+  // porte-mine + mine : la mine recule vers la charnière, sa pointe très fine arrivant EXACTEMENT
+  // au point mathématique tracé (tip.x,tip.y) — avant, la pointe dessinée dépassait de 13px au-delà
+  // du point réel où le cercle se traçait, ce qui n'était pas réaliste.
+  ctx.save();
+  const legAngle = Math.atan2(tip.y-hinge.y, tip.x-hinge.x);
+  ctx.translate(tip.x,tip.y); ctx.rotate(legAngle);
+  ctx.fillStyle='#caa15a'; ctx.fillRect(-16,-3.2,10,6.4);
+  ctx.strokeStyle='#8a6a2e'; ctx.lineWidth=0.6; ctx.strokeRect(-16,-3.2,10,6.4);
+  ctx.beginPath(); ctx.moveTo(-6,-3.2); ctx.lineTo(0,0); ctx.lineTo(-6,3.2); ctx.closePath();
+  ctx.fillStyle='#4a4a4a'; ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(tip.x,tip.y,7,0,7); ctx.strokeStyle='rgba(198,91,60,0.55)'; ctx.lineWidth=1.3; ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawProtractor(t){
+  const s = scalePx();
+  const R = 4*10*s; // rayon 4cm
+  const o = toScreen(t.x,t.y);
+  ctx.save();
+  ctx.translate(o.x,o.y); ctx.rotate(t.angle);
+
+  const bodyGrad = ctx.createLinearGradient(0,-R,0,0);
+  bodyGrad.addColorStop(0,'rgba(225,240,255,0.5)');
+  bodyGrad.addColorStop(1,'rgba(190,215,245,0.34)');
+  ctx.fillStyle=bodyGrad;
+  ctx.strokeStyle='rgba(60,95,140,0.55)'; ctx.lineWidth=1.1;
+  ctx.beginPath(); ctx.moveTo(-R,0); ctx.arc(0,0,R,Math.PI,0,false); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(-R,0); ctx.arc(0,0,R,Math.PI,0,false); ctx.closePath(); ctx.clip();
+  const hi = ctx.createRadialGradient(-R*0.3,-R*0.55,2,-R*0.3,-R*0.55,R*0.7);
+  hi.addColorStop(0,'rgba(255,255,255,0.4)'); hi.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=hi; ctx.beginPath(); ctx.rect(-R,-R,2*R,R); ctx.fill();
+
+  // graduations degrés (le pas d'affichage des chiffres s'adapte à la taille écran de l'outil)
+  ctx.strokeStyle='#2a2a2a'; ctx.fillStyle='#2a2a2a';
+  const labelStep = R<60?90 : R<100?30 : R<160?20 : 10;
+  const fontPx = Math.max(7, Math.min(9, R*0.05));
+  ctx.font = fontPx+'px Arial'; ctx.textAlign='center';
+  for(let d=0; d<=180; d++){
+    const a = Math.PI - d*Math.PI/180;
+    const rr = (d%10===0)?R*0.88:(d%5===0?R*0.92:R*0.95);
+    ctx.lineWidth=(d%10===0)?1.1:0.5;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*rr, -Math.sin(a)*rr);
+    ctx.lineTo(Math.cos(a)*R, -Math.sin(a)*R);
+    ctx.stroke();
+    if(d%labelStep===0){
+      ctx.save(); ctx.translate(Math.cos(a)*(R*0.78), -Math.sin(a)*(R*0.78)); ctx.fillText(String(d), 0, 0); ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  ctx.strokeStyle='rgba(60,95,140,0.6)'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(-R,0); ctx.lineTo(R,0); ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(0,0,2.2,0,7); ctx.fillStyle='rgba(40,40,40,0.5)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0,0,7,0,7); ctx.strokeStyle='rgba(47,111,214,0.5)'; ctx.lineWidth=1.3; ctx.stroke();
+
+  const ca = Math.PI - t.cursorAngle*Math.PI/180;
+  ctx.strokeStyle='#c65b3c'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(ca)*R, -Math.sin(ca)*R); ctx.stroke();
+  // poignée du curseur nettement au-delà de l'arc, pour ne plus jamais se confondre avec la
+  // poignée bleue de rotation de la base (elles étaient trop proches quand l'angle approchait 180°)
+  ctx.beginPath(); ctx.arc(Math.cos(ca)*(R+24), -Math.sin(ca)*(R+24), 7,0,7); ctx.fillStyle='rgba(198,91,60,0.9)'; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; ctx.stroke();
+
+  drawRotateHandle(R,0);
+  ctx.restore();
+}
+
+/* ============================== INTERACTIONS ============================== */
+let drag = null;
+let magnetHighlight = null; // point actuellement "attiré" par le magnétisme (retour visuel pendant un glissement)
+let activePointers = new Map(); // pointerId -> {x,y} en px écran (pour le pincer-zoomer tactile)
+let pinch = null;               // {lastDist, lastMid} pendant un geste à 2 doigts
+
+function localCoords(t, wp){
+  const dx = wp.x-t.x, dy = wp.y-t.y;
+  const c=Math.cos(t.angle), sn=Math.sin(t.angle);
+  const lx = dx*c+dy*sn, ly = -dx*sn+dy*c;
+  // x/y dupliqués à l'identique de lx/ly : certaines fonctions génériques (dist, projectOntoEdge,
+  // pointInTriangle) attendent des points {x,y}. Sans ce doublon, ces appels renvoyaient NaN
+  // en silence et cassaient tout le traçage le long des bords de la règle/équerre.
+  return { lx, ly, x:lx, y:ly };
+}
+function localToWorld(t, lx, ly){
+  return { x: t.x + lx*Math.cos(t.angle) - ly*Math.sin(t.angle), y: t.y + lx*Math.sin(t.angle) + ly*Math.cos(t.angle) };
+}
+/* Bords des instruments affichés (règle, équerre), sous forme de segments monde — utilisés pour que
+   le magnétisme s'applique aussi ENTRE outils (aligner l'équerre bord à bord contre la règle, accrocher
+   la pointe du compas ou le rapporteur dessus...), pas seulement sur les tracés déjà existants.
+   "exclude" permet d'ignorer l'outil qu'on est justement en train de déplacer (pas d'auto-accroche). */
+function activeToolEdgeSegments(exclude){
+  const arr = [];
+  if(state.ruler.active && exclude!=='ruler'){
+    // les 4 côtés du rectangle de la règle (avant, seul le bord de traçage du bas était inclus :
+    // le crayon, ou l'équerre glissée dessus pour un parallélisme, ne pouvait s'accrocher que là)
+    const t = state.ruler, L = t.len*10, W = 30;
+    const v0=localToWorld(t,0,0), v1=localToWorld(t,L,0), v2=localToWorld(t,L,W), v3=localToWorld(t,0,W);
+    arr.push({x1:v0.x,y1:v0.y,x2:v1.x,y2:v1.y}); // bord de traçage (bas, gradué)
+    arr.push({x1:v1.x,y1:v1.y,x2:v2.x,y2:v2.y}); // petit côté droit
+    arr.push({x1:v2.x,y1:v2.y,x2:v3.x,y2:v3.y}); // dos de la règle (haut)
+    arr.push({x1:v3.x,y1:v3.y,x2:v0.x,y2:v0.y}); // petit côté gauche
+  }
+  if(state.setsquare.active && exclude!=='setsquare'){
+    const t = state.setsquare, L = t.len*10, H = t.len*10*0.62;
+    const v0=localToWorld(t,0,0), v1=localToWorld(t,L,0), v2=localToWorld(t,0,-H);
+    arr.push({x1:v0.x,y1:v0.y,x2:v1.x,y2:v1.y});
+    arr.push({x1:v0.x,y1:v0.y,x2:v2.x,y2:v2.y});
+    arr.push({x1:v1.x,y1:v1.y,x2:v2.x,y2:v2.y});
+  }
+  return arr;
+}
+/* projette un point local sur un segment local [a,b] (utilisé pour glisser le long d'un bord d'outil) */
+function projectOntoEdge(lp, a, b){
+  const dx=b.x-a.x, dy=b.y-a.y, len2=dx*dx+dy*dy || 1e-9;
+  let tt = ((lp.x-a.x)*dx + (lp.y-a.y)*dy)/len2;
+  tt = Math.max(0, Math.min(1, tt));
+  return { x:a.x+dx*tt, y:a.y+dy*tt };
+}
+function triSign(p1,p2,p3){ return (p1.x-p3.x)*(p2.y-p3.y)-(p2.x-p3.x)*(p1.y-p3.y); }
+function pointInTriangle(pt,a,b,c){
+  const d1=triSign(pt,a,b), d2=triSign(pt,b,c), d3=triSign(pt,c,a);
+  const hasNeg=(d1<0)||(d2<0)||(d3<0), hasPos=(d1>0)||(d2>0)||(d3>0);
+  return !(hasNeg && hasPos);
+}
+
+/* ---- obstacle physique de la règle/équerre : le crayon à main levée ne doit jamais pouvoir
+   "traverser" leur corps, exactement comme un vrai crayon buterait contre un vrai objet posé
+   sur la feuille. ---- */
+function pointInPolygon(pt, poly){
+  let inside = false;
+  for(let i=0, j=poly.length-1; i<poly.length; j=i++){
+    const xi=poly[i].x, yi=poly[i].y, xj=poly[j].x, yj=poly[j].y;
+    const hit = ((yi>pt.y) !== (yj>pt.y)) && (pt.x < (xj-xi)*(pt.y-yi)/(yj-yi)+xi);
+    if(hit) inside = !inside;
+  }
+  return inside;
+}
+function closestPointOnPolygon(pt, poly){
+  let best=null, bd=Infinity;
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i], b=poly[(i+1)%poly.length];
+    const c = closestOnSegment(pt,a,b);
+    const d = dist(pt,c);
+    if(d<bd){ bd=d; best=c; }
+  }
+  return best;
+}
+function rulerPolygon(){
+  const t = state.ruler, L = t.len*10, W = 30;
+  return [ localToWorld(t,0,0), localToWorld(t,L,0), localToWorld(t,L,W), localToWorld(t,0,W) ];
+}
+function setSquarePolygon(){
+  const t = state.setsquare, L = t.len*10, H = t.len*10*0.62;
+  return [ localToWorld(t,0,0), localToWorld(t,L,0), localToWorld(t,0,-H) ];
+}
+function activeToolPolygons(){
+  const arr = [];
+  if(state.ruler.active) arr.push(rulerPolygon());
+  if(state.setsquare.active) arr.push(setSquarePolygon());
+  return arr;
+}
+/* Contraint un déplacement de crayon libre (prev -> raw) pour qu'il ne pénètre jamais dans le corps
+   d'un outil affiché : dès que le trait touche un bord, le point rendu est ramené exactement sur ce
+   bord (le crayon "glisse" dessus au lieu de le traverser). Utilise une intersection segment/segment
+   exacte (et pas un simple échantillonnage) pour rester fiable même sur un mouvement rapide qui
+   franchirait tout l'outil en un seul pas. */
+function segIntersect(p1,p2,p3,p4){
+  const d1x=p2.x-p1.x, d1y=p2.y-p1.y, d2x=p4.x-p3.x, d2y=p4.y-p3.y;
+  const denom = d1x*d2y - d1y*d2x;
+  if(Math.abs(denom) < 1e-9) return null;
+  const t = ((p3.x-p1.x)*d2y - (p3.y-p1.y)*d2x)/denom;
+  const u = ((p3.x-p1.x)*d1y - (p3.y-p1.y)*d1x)/denom;
+  if(t<0 || t>1 || u<0 || u>1) return null;
+  return { x:p1.x+d1x*t, y:p1.y+d1y*t, t };
+}
+function blockByTools(prev, raw){
+  const polys = activeToolPolygons();
+  if(!polys.length) return raw;
+  let best=null, bestT=Infinity;
+  for(const poly of polys){
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i], b=poly[(i+1)%poly.length];
+      const hitPt = segIntersect(prev, raw, a, b);
+      if(hitPt && hitPt.t < bestT){ bestT = hitPt.t; best = {x:hitPt.x, y:hitPt.y}; }
+    }
+  }
+  if(best) return best;
+  // filet de sécurité : si raw se retrouve malgré tout à l'intérieur d'un outil (glissement tangent,
+  // point de départ déjà collé au bord...), on le ramène sur le bord le plus proche.
+  for(const poly of polys){
+    if(pointInPolygon(raw, poly)) return closestPointOnPolygon(raw, poly);
+  }
+  return raw;
+}
+
+function hitLinearTool(t, wp, Wmm, side){
+  const local = localCoords(t, wp);
+  const {lx,ly} = local;
+  const Lmm = t.len*10;
+  const marginMm = mmLen(6*TOUCH_K);
+  // zone de rotation en PREMIER : une large bande près du bout de l'outil, sur toute sa largeur.
+  // (si elle était testée après le bord de traçage, elle ne serait jamais atteignable puisque
+  // le bout de l'outil fait aussi partie de la zone de traçage — c'était le bug empêchant la rotation)
+  const rotStart = Lmm - mmLen(20*TOUCH_K);
+  if(lx>=rotStart && lx<=Lmm+mmLen(20*TOUCH_K)){
+    const distFromEdge = side>0 ? ly : -ly;
+    if(distFromEdge>=-marginMm*1.5 && distFromEdge<=Wmm+marginMm*1.5) return 'rotate';
+  }
+  if(lx>=-marginMm && lx<=Lmm+marginMm){
+    const distFromEdge = side>0 ? ly : -ly; // 0 = bord gradué (traçage), croît vers le corps
+    // large zone de traçage : le bord + la majeure partie du corps, comme un vrai crayon glissé contre l'outil
+    if(distFromEdge>=-marginMm && distFromEdge<=Wmm*0.72) return 'edge';
+    // fine bande côté opposé : uniquement pour attraper/déplacer l'outil
+    if(distFromEdge>Wmm*0.72 && distFromEdge<=Wmm+marginMm) return 'body';
+  }
+  return null;
+}
+
+/* équerre : 3 côtés utilisables pour tracer (base, grand côté vertical, hypoténuse),
+   une zone de rotation généreuse autour du sommet de l'angle droit, et l'intérieur du triangle pour déplacer. */
+function hitSetSquare(t, wp){
+  const L = t.len*10, H = t.len*10*0.62;
+  const local = localCoords(t, wp);
+  const rotHandle = {x:-8, y:8}; // même point que l'icône dessinée dans drawSetSquare
+  if(dist(local, rotHandle) < mmLen(18*TOUCH_K)) return {type:'rotate'};
+  const edges = [
+    {a:{x:0,y:0}, b:{x:L,y:0}},
+    {a:{x:0,y:0}, b:{x:0,y:-H}},
+    {a:{x:L,y:0}, b:{x:0,y:-H}}
+  ];
+  const thr = mmLen(7*TOUCH_K);
+  for(const e of edges){
+    const proj = projectOntoEdge(local, e.a, e.b);
+    if(dist(local, proj) < thr) return {type:'edge', a:e.a, b:e.b};
+  }
+  if(pointInTriangle(local, {x:0,y:0}, {x:L,y:0}, {x:0,y:-H})) return {type:'body'};
+  return null;
+}
+
+function pointerPos(e){
+  const r = stage.getBoundingClientRect();
+  return { x:e.clientX-r.left, y:e.clientY-r.top };
+}
+
+stage.addEventListener('pointerdown', onDown);
+stage.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', onUp);
+stage.addEventListener('wheel', onWheel, {passive:false});
+
+let spacePan=false;
+window.addEventListener('keydown', e=>{
+  if(e.code==='Space') spacePan=true;
+  if((e.key==='Delete'||e.key==='Backspace') && state.selectedId!=null && document.activeElement.tagName!=='INPUT'){
+    removeObject(state.selectedId); commit(); renderPanel(); render();
+  }
+  if(e.ctrlKey && e.key==='z'){ undo(); render(); e.preventDefault(); }
+  if(e.ctrlKey && (e.key==='y'|| (e.shiftKey&&e.key==='Z'))){ redo(); render(); e.preventDefault(); }
+});
+window.addEventListener('keyup', e=>{ if(e.code==='Space') spacePan=false; });
+
+function onDown(e){
+  stage.setPointerCapture(e.pointerId);
+  const p = pointerPos(e);
+  const mm = toMM(p.x,p.y);
+  lastPointerScreen = p;
+
+  // ---- pincer-zoomer / déplacer à deux doigts (tactile) ----
+  activePointers.set(e.pointerId, {x:p.x, y:p.y});
+  if(activePointers.size===2){
+    drag = null; // on annule tout dessin/manipulation en cours au 2e doigt
+    const pts = [...activePointers.values()];
+    pinch = {
+      lastDist: Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y),
+      lastMid: { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 }
+    };
+    return;
+  }
+  if(activePointers.size>2){ return; } // 3e doigt : on ignore
+
+  if(spacePan || e.button===1){ drag={mode:'pan', startPx:p, startPan:{...state.pan}}; return; }
+
+  const tool = state.tool;
+  // Les instruments (règle, équerre, compas, rapporteur) sont manipulables dès qu'ils sont affichés,
+  // avec l'outil Sélection (pour les positionner sans laisser de trace) ou l'outil Crayon
+  // (le bord gradué / la mine devient alors "actif" et trace, comme un vrai crayon posé contre l'outil).
+  const canManipulateInstruments = (tool==='pencil' || tool==='select');
+
+  if(canManipulateInstruments && state.ruler.active){
+    const h = hitLinearTool(state.ruler, mm, 30, 1);
+    if(h==='rotate'){ drag={mode:'rotateTool', tool:'ruler'}; return; }
+    if(h==='body'){ drag={mode:'moveTool', tool:'ruler', offx:mm.x-state.ruler.x, offy:mm.y-state.ruler.y}; return; }
+    if(h==='edge'){
+      if(tool==='pencil'){
+        const edgeA={x:0,y:0}, edgeB={x:state.ruler.len*10,y:0};
+        const local = localCoords(state.ruler, mm);
+        const proj = projectOntoEdge(local, edgeA, edgeB);
+        const a0 = localToWorld(state.ruler, proj.x, proj.y);
+        const snapped = findSnap(a0) || a0;
+        drag = {mode:'drawEdge', tool:state.ruler, edgeA, edgeB, start:snapped};
+      } else {
+        drag = {mode:'moveTool', tool:'ruler', offx:mm.x-state.ruler.x, offy:mm.y-state.ruler.y};
+      }
+      return;
+    }
+  }
+  if(canManipulateInstruments && state.setsquare.active){
+    const h = hitSetSquare(state.setsquare, mm);
+    if(h && h.type==='rotate'){ drag={mode:'rotateTool', tool:'setsquare'}; return; }
+    if(h && h.type==='body'){ drag={mode:'moveTool', tool:'setsquare', offx:mm.x-state.setsquare.x, offy:mm.y-state.setsquare.y}; return; }
+    if(h && h.type==='edge'){
+      if(tool==='pencil'){
+        const local = localCoords(state.setsquare, mm);
+        const proj = projectOntoEdge(local, h.a, h.b);
+        const a0 = localToWorld(state.setsquare, proj.x, proj.y);
+        const snapped = findSnap(a0) || a0;
+        drag = {mode:'drawEdge', tool:state.setsquare, edgeA:h.a, edgeB:h.b, start:snapped};
+      } else {
+        drag = {mode:'moveTool', tool:'setsquare', offx:mm.x-state.setsquare.x, offy:mm.y-state.setsquare.y};
+      }
+      return;
+    }
+  }
+  if(canManipulateInstruments && state.compass.active){
+    const pivotS = toScreen(state.compass.cx, state.compass.cy);
+    const tipMM = { x: state.compass.cx + state.compass.r*10*Math.cos(state.compass.angle), y: state.compass.cy + state.compass.r*10*Math.sin(state.compass.angle) };
+    const tipS = toScreen(tipMM.x, tipMM.y);
+    if(Math.hypot(p.x-pivotS.x,p.y-pivotS.y) < 16*TOUCH_K){ drag={mode:'movePivot'}; return; }
+    if(Math.hypot(p.x-tipS.x,p.y-tipS.y) < 16*TOUCH_K){
+      if(tool==='pencil'){
+        // on "ferme" le compas sur l'écartement actuel puis on trace : la pointe sèche ne bouge plus,
+        // seule la mine tourne autour d'elle, comme un vrai compas. radiusMm reste fixe pendant tout le geste.
+        // Si l'écartement est verrouillé, on ignore la position exacte du clic (qui n'est jamais pixel-
+        // parfaite) pour ne JAMAIS faire dériver le rayon déjà réglé.
+        let radiusMm;
+        if(state.compass.locked){
+          radiusMm = state.compass.r*10;
+        } else {
+          radiusMm = Math.hypot(mm.x-state.compass.cx, mm.y-state.compass.cy) || state.compass.r*10;
+          state.compass.r = radiusMm/10;
+        }
+        const angle0 = Math.atan2(mm.y-state.compass.cy, mm.x-state.compass.cx);
+        state.compass.angle = angle0;
+        const startPt = { x: state.compass.cx+radiusMm*Math.cos(angle0), y: state.compass.cy+radiusMm*Math.sin(angle0) };
+        // comme le crayon : l'arc devient un vrai objet vectoriel au relâchement (pas de l'encre brute),
+        // donc on accumule des points plutôt que d'écrire directement sur la couche raster.
+        drag = {mode:'compassTrace', radiusMm, pts:[startPt]};
+        drag.preview = function(){
+          if(drag.pts.length<2) return;
+          ctx.save();
+          ctx.strokeStyle = state.pencilColor; ctx.lineWidth = state.pencilWidth*scalePx();
+          ctx.lineCap='round'; ctx.lineJoin='round';
+          ctx.beginPath();
+          drag.pts.forEach((p,i)=>{ const s=toScreen(p.x,p.y); i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y); });
+          ctx.stroke();
+          ctx.restore();
+        };
+        render();
+      } else {
+        drag = {mode:'moveTip'};
+      }
+      return;
+    }
+  }
+  if(canManipulateInstruments && state.protractor.active){
+    const o = toScreen(state.protractor.x, state.protractor.y);
+    const s = scalePx();
+    const R = 4*10*s;
+    const ca = Math.PI - state.protractor.cursorAngle*Math.PI/180;
+    const rot = state.protractor.angle;
+    const localCx = Math.cos(ca)*(R+24), localCy=-Math.sin(ca)*(R+24);
+    const wx = o.x + localCx*Math.cos(rot) - localCy*Math.sin(rot);
+    const wy = o.y + localCx*Math.sin(rot) + localCy*Math.cos(rot);
+    const handleBase = { x:o.x + R*Math.cos(rot), y:o.y + R*Math.sin(rot) };
+    // on choisit toujours la poignée la PLUS PROCHE du clic (et non un ordre de test fixe) : sinon,
+    // quand le curseur orange approche 180°, il finit géométriquement proche de la poignée bleue de la
+    // base et c'est TOUJOURS elle qui "gagnait" avant — d'où l'impression de "sauter" sur 180.
+    const HIT = 18*TOUCH_K;
+    const dVertex = Math.hypot(p.x-o.x,p.y-o.y);
+    const dBase = Math.hypot(p.x-handleBase.x,p.y-handleBase.y);
+    const dCursor = Math.hypot(p.x-wx,p.y-wy);
+    if(dVertex<HIT && dVertex<=dBase && dVertex<=dCursor){ drag={mode:'moveProtractor'}; return; }
+    if(dBase<HIT && dBase<=dCursor){ drag={mode:'rotateProtractorBase'}; return; }
+    if(dCursor<HIT){ drag={mode:'rotateCursor'}; return; }
+  }
+
+  if(tool==='select'){
+    if(state.armedCodeCount){
+      // mode "placer un codage" armé : le clic cherche le segment le plus proche et y ajoute
+      // le codage à l'endroit exact cliqué (au lieu de faire une sélection normale)
+      let best=null, bd=mmLen(SNAP_PX*2.5);
+      for(const o of state.objects){
+        if(o.type!=='segment') continue;
+        const c = closestOnSegment(mm, {x:o.x1,y:o.y1}, {x:o.x2,y:o.y2});
+        const d = dist(mm,c);
+        if(d<bd){ bd=d; best={o,c}; }
+      }
+      if(best){
+        const dx=best.o.x2-best.o.x1, dy=best.o.y2-best.o.y1, len2=dx*dx+dy*dy||1;
+        let t = ((best.c.x-best.o.x1)*dx+(best.c.y-best.o.y1)*dy)/len2;
+        t = Math.max(0, Math.min(1, t));
+        if(!best.o.codes) best.o.codes = [];
+        best.o.codes.push({t, count: state.armedCodeCount});
+        state.selectedId = best.o.id;
+        commit(); renderPanel(); render();
+      }
+      return;
+    }
+    const hit = hitTestObject(mm);
+    state.selectedId = hit?hit.id:null;
+    if(hit) drag = {mode:'moveObject', obj:hit, last:mm};
+    renderPanel();
+    render();
+    return;
+  }
+  if(tool==='point'){
+    const snapped = findSnap(mm) || mm;
+    addObject({type:'point', x:snapped.x, y:snapped.y});
+    commit(); render();
+    return;
+  }
+  if(tool==='anglemark'){
+    // construction en 3 clics : 1) le sommet  2) un point sur le premier côté  3) un point sur le
+    // second côté — chaque clic profite de tout le magnétisme (points, traits, intersections),
+    // pour construire l'arc exactement où on veut plutôt qu'une détection automatique rigide.
+    const step = state.angleMarkStep||0;
+    const snap = findSnap(mm);
+    const snapped = snap || mm;
+    magnetHighlight = snap;
+    if(step===0){
+      state.angleMarkPending = {vertex: snapped};
+      state.angleMarkStep = 1;
+      renderPanel(); render();
+      return;
+    }
+    if(step===1){
+      state.angleMarkPending.p1 = snapped;
+      state.angleMarkStep = 2;
+      renderPanel(); render();
+      return;
+    }
+    // step===2 : dernier point, on calcule et on crée la marque
+    const vertex = state.angleMarkPending.vertex, p1 = state.angleMarkPending.p1, p2 = snapped;
+    const a1 = Math.atan2(p1.y-vertex.y, p1.x-vertex.x);
+    const a2 = Math.atan2(p2.y-vertex.y, p2.x-vertex.x);
+    const sweep = Math.atan2(Math.sin(a2-a1), Math.cos(a2-a1));
+    const sweepDeg = sweep*180/Math.PI;
+    const isRight = Math.abs(Math.abs(sweepDeg)-90) < 1.5;
+    const newObj = addObject({type:'angleMark', x:vertex.x, y:vertex.y, a1, sweep, ticks: (typeof state.angleMarkTicks==='number')?state.angleMarkTicks:1, rightAngle:isRight, color: state.pencilColor});
+    state.selectedId = newObj.id;
+    state.angleMarkStep = 0; state.angleMarkPending = null; magnetHighlight = null;
+    commit(); renderPanel(); render();
+    return;
+  }
+  if(tool==='pencil'){
+    const snapped = findSnap(mm);
+    let start = snapped||mm;
+    magnetHighlight = snapped;
+    // sécurité : si le point de départ tombe malgré tout dans le corps d'un outil affiché, on le ramène sur son bord
+    for(const poly of activeToolPolygons()){
+      if(pointInPolygon(start, poly)){ start = closestPointOnPolygon(start, poly); break; }
+    }
+    drag = {mode:'pencil', pts:[start]};
+    // prévisualisation en direct (le trait devient un vrai objet vectoriel seulement au relâchement,
+    // donc pas d'écriture sur la couche raster ici : on dessine juste un aperçu pendant le geste)
+    drag.preview = function(){
+      ctx.save();
+      ctx.strokeStyle = state.pencilColor; ctx.fillStyle = state.pencilColor;
+      ctx.lineWidth = state.pencilWidth*scalePx(); ctx.lineCap='round'; ctx.lineJoin='round';
+      if(drag.pts.length<2){
+        const s = toScreen(drag.pts[0].x, drag.pts[0].y);
+        ctx.beginPath(); ctx.arc(s.x,s.y, Math.max(1,state.pencilWidth*scalePx()/2), 0, 7); ctx.fill();
+      } else {
+        ctx.beginPath();
+        drag.pts.forEach((p,i)=>{ const s=toScreen(p.x,p.y); i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y); });
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    render();
+    return;
+  }
+  if(tool==='eraser-pixel'){
+    drag = {mode:'erasePixel', last:mm};
+    rasterErase(mm);
+    if(eraseStrokesAt(mm, state.eraserRadius)) drag.erasedAny=true;
+    render();
+    return;
+  }
+  if(tool==='eraser-object'){
+    // façon Apple (Notes/Freeform) : on démarre un geste de glissement, et chaque tracé touché
+    // au passage disparaît intégralement, immédiatement — pas besoin de cliquer un par un.
+    drag = {mode:'eraseObject', erasedAny:false};
+    const hit = hitTestObject(mm);
+    if(hit){ removeObject(hit.id); drag.erasedAny=true; render(); }
+    return;
+  }
+}
+
+function onMove(e){
+  const p = pointerPos(e);
+  const mm = toMM(p.x,p.y);
+  lastPointerScreen = p;
+
+  // ---- pincer-zoomer / déplacer à deux doigts (tactile) ----
+  if(activePointers.has(e.pointerId)) activePointers.set(e.pointerId, {x:p.x, y:p.y});
+  if(pinch && activePointers.size>=2){
+    const pts = [...activePointers.values()].slice(0,2);
+    const dist2 = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+    const mid = { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 };
+    // 1) translation : les doigts glissent ensemble
+    state.pan.x += (mid.x - pinch.lastMid.x);
+    state.pan.y += (mid.y - pinch.lastMid.y);
+    // 2) zoom ancré sous le point milieu des deux doigts
+    const scaleFactor = dist2/(pinch.lastDist||dist2);
+    const beforeMM = toMM(mid.x, mid.y);
+    state.zoom = Math.max(0.25, Math.min(4, state.zoom*scaleFactor));
+    const afterScreen = toScreen(beforeMM.x, beforeMM.y);
+    state.pan.x += mid.x-afterScreen.x;
+    state.pan.y += mid.y-afterScreen.y;
+    pinch.lastDist = dist2; pinch.lastMid = mid;
+    updateZoomHud(); render();
+    return;
+  }
+
+  if(!drag){
+    // aperçu en direct de la construction d'angle en 3 clics (pas de glissement en cours,
+    // juste la souris/le doigt qui se déplace entre deux clics)
+    if(state.tool==='anglemark' && state.angleMarkStep>0){
+      state.angleMarkPreviewPt = mm;
+      render();
+    }
+    return;
+  }
+
+  if(drag.mode==='pan'){
+    state.pan.x = drag.startPan.x + (p.x-drag.startPx.x);
+    state.pan.y = drag.startPan.y + (p.y-drag.startPx.y);
+    render(); return;
+  }
+  if(drag.mode==='moveTool'){
+    let newX = mm.x-drag.offx, newY = mm.y-drag.offy;
+    let newAngle = state[drag.tool].angle;
+    magnetHighlight = null;
+    if(state.magnetism){
+      // magnétisme des instruments : si on approche un côté existant (segment déjà tracé) OU le bord
+      // d'un AUTRE instrument affiché, la règle/équerre s'aligne dessus (angle + position) — c'est ce
+      // qui permet de poser l'équerre bord à bord contre la règle pour tracer des parallèles.
+      const thresholdMm = mmLen(SNAP_PX * state.magnetStrength * 2.2);
+      let best=null, bd=thresholdMm;
+      for(const o of state.objects){
+        if(o.type!=='segment') continue;
+        const foot = closestOnSegment(mm, {x:o.x1,y:o.y1}, {x:o.x2,y:o.y2});
+        const d = dist(mm, foot);
+        if(d<bd){ bd=d; best={o,foot}; }
+      }
+      for(const o of activeToolEdgeSegments(drag.tool)){
+        const foot = closestOnSegment(mm, {x:o.x1,y:o.y1}, {x:o.x2,y:o.y2});
+        const d = dist(mm, foot);
+        if(d<bd){ bd=d; best={o,foot}; }
+      }
+      if(best){
+        let segAngle = Math.atan2(best.o.y2-best.o.y1, best.o.x2-best.o.x1);
+        const cur = newAngle;
+        const diffA = Math.abs(Math.atan2(Math.sin(segAngle-cur), Math.cos(segAngle-cur)));
+        const diffB = Math.abs(Math.atan2(Math.sin(segAngle+Math.PI-cur), Math.cos(segAngle+Math.PI-cur)));
+        if(diffB<diffA) segAngle += Math.PI;
+        newAngle = segAngle;
+        // recale la position pour que le point d'accroche tombe exactement sur le bord de traçage,
+        // tout en gardant le point saisi (sous le doigt) à peu près à la même distance le long de l'outil.
+        const lxGrab = (mm.x-newX)*Math.cos(newAngle) + (mm.y-newY)*Math.sin(newAngle);
+        newX = best.foot.x - lxGrab*Math.cos(newAngle);
+        newY = best.foot.y - lxGrab*Math.sin(newAngle);
+        magnetHighlight = best.foot;
+      }
+    }
+    state[drag.tool].x = newX; state[drag.tool].y = newY; state[drag.tool].angle = newAngle;
+    render(); return;
+  }
+  if(drag.mode==='rotateTool'){
+    const t = state[drag.tool];
+    let angle = Math.atan2(mm.y-t.y, mm.x-t.x);
+    if(state.magnetism){
+      // aimantation de l'angle pendant la rotation : s'aligne pile sur un trait existant, un autre
+      // instrument affiché, ou les angles remarquables (0°/45°/90°...) — pratique pour les parallèles.
+      const tol = (5*Math.PI/180) * Math.min(2, state.magnetStrength);
+      let bestDiff = tol, bestAngle = null;
+      const segs = state.objects.filter(o=>o.type==='segment').concat(activeToolEdgeSegments(drag.tool));
+      for(const s of segs){
+        const a = Math.atan2(s.y2-s.y1, s.x2-s.x1);
+        for(const cand of [a, a+Math.PI]){
+          const diff = Math.abs(Math.atan2(Math.sin(cand-angle), Math.cos(cand-angle)));
+          if(diff<bestDiff){ bestDiff=diff; bestAngle=cand; }
+        }
+      }
+      if(bestAngle==null){
+        for(let deg=0; deg<360; deg+=45){
+          const cand = deg*Math.PI/180;
+          const diff = Math.abs(Math.atan2(Math.sin(cand-angle), Math.cos(cand-angle)));
+          if(diff<bestDiff){ bestDiff=diff; bestAngle=cand; }
+        }
+      }
+      if(bestAngle!=null) angle = bestAngle;
+    }
+    t.angle = angle;
+    render(); return;
+  }
+  if(drag.mode==='drawEdge'){
+    const t = drag.tool;
+    const local = localCoords(t, mm);
+    const proj = projectOntoEdge(local, drag.edgeA, drag.edgeB);
+    const end0 = localToWorld(t, proj.x, proj.y);
+    const snapEnd = findSnap(end0);
+    const end = snapEnd || end0;
+    drag.end = end;
+    magnetHighlight = snapEnd;
+    drag.preview = function(){
+      const a=toScreen(drag.start.x,drag.start.y), b=toScreen(end.x,end.y);
+      ctx.save(); ctx.strokeStyle=state.pencilColor; ctx.lineWidth=1.6; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore();
+    };
+    render(); return;
+  }
+  if(drag.mode==='movePivot'){
+    const snapped = findSnap(mm);
+    magnetHighlight = snapped;
+    state.compass.cx = (snapped||mm).x; state.compass.cy = (snapped||mm).y;
+    render(); return;
+  }
+  if(drag.mode==='moveTip'){
+    const dx = mm.x-state.compass.cx, dy = mm.y-state.compass.cy;
+    // écartement verrouillé : la mine tourne librement autour de la pointe, mais le rayon ne bouge jamais
+    if(!state.compass.locked){
+      state.compass.r = Math.max(0.3, Math.hypot(dx,dy)/10);
+    }
+    state.compass.angle = Math.atan2(dy,dx);
+    // met à jour l'affichage du panneau en direct (avant, il ne se rafraîchissait qu'au relâchement)
+    const rv = document.getElementById('compRVal'); if(rv) rv.textContent = state.compass.r.toFixed(1)+' cm';
+    const rs = document.getElementById('compR'); if(rs) rs.value = state.compass.r;
+    render(); return;
+  }
+  if(drag.mode==='compassTrace'){
+    // la pointe sèche (state.compass.cx/cy) ne bouge pas : seule la mine tourne, à écartement fixe (radiusMm),
+    // exactement comme un vrai compas qu'on fait pivoter sur sa pointe.
+    const angle = Math.atan2(mm.y-state.compass.cy, mm.x-state.compass.cx);
+    const newPoint = { x: state.compass.cx + drag.radiusMm*Math.cos(angle), y: state.compass.cy + drag.radiusMm*Math.sin(angle) };
+    drag.pts.push(newPoint);
+    state.compass.angle = angle;
+    render(); return;
+  }
+  if(drag.mode==='moveObject'){
+    const snapped = findSnap(mm, drag.obj.id);
+    magnetHighlight = snapped;
+    const target = snapped || mm;
+    const dx = target.x-drag.last.x, dy = target.y-drag.last.y;
+    translateObject(drag.obj, dx, dy);
+    drag.last = target;
+    render(); return;
+  }
+  if(drag.mode==='pencil'){
+    const prev = drag.pts[drag.pts.length-1];
+    // le crayon libre ne peut pas traverser la règle/équerre affichée : il est ramené sur leur bord
+    const curr = blockByTools(prev, mm);
+    drag.pts.push(curr);
+    render(); return;
+  }
+  if(drag.mode==='erasePixel'){
+    rasterErase(mm);
+    if(eraseStrokesAt(mm, state.eraserRadius)) drag.erasedAny=true;
+    drag.last = mm;
+    render(); return;
+  }
+  if(drag.mode==='eraseObject'){
+    const hit = hitTestObject(mm);
+    if(hit){ removeObject(hit.id); drag.erasedAny=true; render(); }
+    return;
+  }
+  if(drag.mode==='moveProtractor'){
+    const snapped = findSnap(mm) || mm;
+    state.protractor.x = snapped.x; state.protractor.y = snapped.y;
+    render(); return;
+  }
+  if(drag.mode==='rotateProtractorBase'){
+    let angle = Math.atan2(mm.y-state.protractor.y, mm.x-state.protractor.x);
+    if(state.magnetism){
+      // aimantation de l'angle : si la base approche l'angle d'un trait existant ou d'un autre
+      // instrument affiché, elle s'aligne pile dessus (utile pour mesurer/reporter un angle précis).
+      const tol = (5*Math.PI/180) * Math.min(2, state.magnetStrength);
+      let bestDiff = tol, bestAngle = null;
+      const segs = state.objects.filter(o=>o.type==='segment').concat(activeToolEdgeSegments('protractor'));
+      for(const s of segs){
+        const a = Math.atan2(s.y2-s.y1, s.x2-s.x1);
+        for(const cand of [a, a+Math.PI]){
+          const diff = Math.abs(Math.atan2(Math.sin(cand-angle), Math.cos(cand-angle)));
+          if(diff<bestDiff){ bestDiff=diff; bestAngle=cand; }
+        }
+      }
+      if(bestAngle!=null) angle = bestAngle;
+    }
+    state.protractor.angle = angle;
+    render(); return;
+  }
+  if(drag.mode==='rotateCursor'){
+    let a = Math.atan2(mm.y-state.protractor.y, mm.x-state.protractor.x) - state.protractor.angle;
+    let deg = 180 - (a*180/Math.PI);
+    deg = ((deg%360)+360)%360;
+    deg = Math.max(0, Math.min(180, deg));
+    state.protractor.cursorAngle = deg;
+    document.getElementById('angleHud').style.display='block';
+    document.getElementById('angleHud').textContent = 'Angle : ' + deg.toFixed(1) + '°';
+    render(); return;
+  }
+}
+
+function onUp(e){
+  activePointers.delete(e.pointerId);
+  if(activePointers.size<2){ pinch = null; }
+  if(!drag) return;
+  if(drag.mode==='drawEdge'){
+    if(drag.end && dist(drag.start,drag.end)>0.5){
+      addObject({type:'segment', x1:drag.start.x, y1:drag.start.y, x2:drag.end.x, y2:drag.end.y, color:state.pencilColor});
+      commit();
+    }
+  } else if(drag.mode==='pencil'){
+    // un simple tapotement (quasi pas de mouvement) devient un point géométrique ;
+    // sinon, tout le tracé devient un vrai objet vectoriel "trait" : déplaçable avec Sélection,
+    // et magnétique pour les autres outils (règle, équerre, compas...) — pas seulement de l'encre.
+    if(drag.pts.length){
+      let maxSpread = 0;
+      for(const pt of drag.pts) maxSpread = Math.max(maxSpread, dist(pt, drag.pts[0]));
+      if(maxSpread < 1.2){
+        addObject({type:'point', x:drag.pts[0].x, y:drag.pts[0].y, color:state.pencilColor});
+      } else {
+        addObject({type:'stroke', pts:drag.pts.slice(), color:state.pencilColor, width:state.pencilWidth});
+      }
+    }
+    commit();
+  } else if(drag.mode==='compassTrace'){
+    // même traitement que le crayon : l'arc devient un vrai objet "trait" (déplaçable, magnétique,
+    // découpable par la gomme pixel) — sauf si le geste est trop court pour former un arc exploitable.
+    if(drag.pts.length>=2){
+      addObject({type:'stroke', pts:drag.pts.slice(), color:state.pencilColor, width:state.pencilWidth});
+    }
+    commit();
+  } else if(drag.mode==='erasePixel'){
+    commit();
+  } else if(drag.mode==='eraseObject'){
+    if(drag.erasedAny) commit();
+  } else if(drag.mode==='moveObject'){
+    commit();
+  }
+  drag=null;
+  magnetHighlight=null;
+  render();
+}
+
+function onWheel(e){
+  if(!e.ctrlKey){ 
+    // pan naturel avec la molette
+    state.pan.x -= e.deltaX; state.pan.y -= e.deltaY;
+    render(); e.preventDefault(); return;
+  }
+  e.preventDefault();
+  const p = pointerPos(e);
+  const before = toMM(p.x,p.y);
+  state.zoom = Math.max(0.25, Math.min(4, state.zoom * (e.deltaY<0?1.08:0.93)));
+  const after = toScreen(before.x,before.y);
+  state.pan.x += p.x-after.x; state.pan.y += p.y-after.y;
+  updateZoomHud(); render();
+}
+
+function updateZoomHud(){ document.getElementById('zoomVal').textContent = Math.round(state.zoom*100)+'%'; }
+
+/* ============================== RASTER (crayon / gomme pixel) ============================== */
+function rasterLineTo(a,b, isDot){
+  rctx.strokeStyle = state.pencilColor;
+  rctx.fillStyle = state.pencilColor;
+  rctx.lineWidth = state.pencilWidth*RASTER_RES;
+  rctx.lineCap='round'; rctx.lineJoin='round';
+  if(isDot){
+    rctx.beginPath(); rctx.arc(a.x*RASTER_RES, a.y*RASTER_RES, state.pencilWidth*RASTER_RES/2, 0, 7); rctx.fill();
+  } else {
+    rctx.beginPath();
+    rctx.moveTo(a.x*RASTER_RES, a.y*RASTER_RES);
+    rctx.lineTo(b.x*RASTER_RES, b.y*RASTER_RES);
+    rctx.stroke();
+  }
+}
+function rasterErase(mm){
+  rctx.save();
+  rctx.globalCompositeOperation='destination-out';
+  rctx.beginPath();
+  rctx.arc(mm.x*RASTER_RES, mm.y*RASTER_RES, state.eraserRadius*RASTER_RES, 0, 7);
+  rctx.fill();
+  rctx.restore();
+}
+/* Gomme pixel sur les traits vectoriels : découpe chaque tracé au niveau des points touchés par le
+   cercle de la gomme (au lieu de tout supprimer), pour un effacement partiel fidèle à une vraie gomme. */
+function eraseStrokesAt(center, radiusMm){
+  let changed = false;
+  const newObjects = [];
+  for(const o of state.objects){
+    if(o.type!=='stroke'){ newObjects.push(o); continue; }
+    const frags = [];
+    let current = [];
+    for(const p of o.pts){
+      if(dist(p, center) <= radiusMm){
+        if(current.length>=2) frags.push(current);
+        current = [];
+        changed = true;
+      } else {
+        current.push(p);
+      }
+    }
+    if(current.length>=2) frags.push(current);
+    const untouched = frags.length===1 && frags[0].length===o.pts.length;
+    if(untouched){
+      newObjects.push(o);
+    } else {
+      if(o.id===state.selectedId) state.selectedId=null;
+      for(const f of frags) newObjects.push({ id:nextId++, type:'stroke', pts:f, color:o.color, width:o.width });
+    }
+  }
+  if(changed) state.objects = newObjects;
+  return changed;
+}
+
+/* ============================== SIDE PANEL ============================== */
+const sidepanel = document.getElementById('sidepanel');
+function renderPanel(){
+  const t = state.tool;
+  const toDeg = a => { let d=a*180/Math.PI; d=((d%360)+360)%360; return Math.round(d*10)/10; };
+  let html = '';
+  if(t==='pencil'){
+    html += `<h3>Crayon</h3>
+      <div class="row"><label>Épaisseur : <span class="val" id="pwVal">${state.pencilWidth.toFixed(1)} mm</span></label>
+      <input type="range" min="0.4" max="4" step="0.1" id="pw" value="${state.pencilWidth}"></div>
+      <div class="hint">Trace librement. Si un instrument est affiché, approchez le crayon de son bord gradué (règle/équerre) ou de sa mine (compas) : il devient "actif" et vous trace une ligne ou un arc guidé, comme un vrai crayon posé contre l'outil. Chaque tracé devient un vrai objet : déplaçable avec Sélection, et magnétique pour les autres tracés — comme une ligne droite ou un cercle.</div>`;
+  } else if(t==='eraser-pixel'){
+    html += `<h3>Gomme</h3>
+      <div class="row"><label>Taille : <span class="val" id="erVal">${state.eraserRadius} mm</span></label>
+      <input type="range" min="1" max="20" step="1" id="eraserR" value="${state.eraserRadius}"></div>
+      <div class="hint">Efface librement les tracés au crayon, en les découpant précisément à l'endroit touché (le reste du trait est conservé). N'efface pas les segments/cercles tracés aux instruments — utilisez la gomme objet pour ceux-ci.</div>`;
+  } else if(t==='eraser-object'){
+    html += `<h3>Gomme (objet)</h3>
+      <div class="hint">Touchez ou glissez sur un point, un segment ou un cercle : il disparaît entièrement, immédiatement — comme la gomme d'objet dans Notes/Freeform. Glissez pour en effacer plusieurs d'un coup.</div>`;
+  } else if(t==='select'){
+    html += `<h3>Sélection</h3>
+      <div class="hint">Cliquez un objet pour le sélectionner puis glissez pour le déplacer. Touche <b>Suppr</b> pour l'effacer. Avec cet outil, vous pouvez aussi déplacer/ouvrir les instruments affichés sans laisser de trace.</div>
+      <div class="row" style="margin-top:12px;"><label>Codage de longueur égale</label>
+      <div style="display:flex;gap:5px;">
+        <button class="small ${state.armedCodeCount===1?'':'secondary'}" data-armcode="1" style="margin-top:0;">/</button>
+        <button class="small ${state.armedCodeCount===2?'':'secondary'}" data-armcode="2" style="margin-top:0;">//</button>
+        <button class="small ${state.armedCodeCount===3?'':'secondary'}" data-armcode="3" style="margin-top:0;">///</button>
+      </div></div>
+      <div class="hint">${state.armedCodeCount ? "Cliquez à l'endroit voulu sur un segment pour y placer ce codage — répétez pour en ajouter ailleurs (utile pour marquer chaque moitié d'un segment coupé par une médiatrice, par exemple). Recliquez le bouton actif ou Échap pour arrêter." : "Choisissez un nombre de traits puis cliquez à l'endroit voulu sur un segment ; vous pouvez en placer plusieurs, n'importe où le long du trait."}</div>`;
+    const selObj = state.selectedId!=null ? state.objects.find(o=>o.id===state.selectedId) : null;
+    if(selObj && selObj.type==='segment'){
+      const codes = selObj.codes||[];
+      html += `<h3 style="margin-top:14px;">Segment sélectionné</h3>`;
+      if(codes.length){
+        html += `<div class="row"><label>Codages placés sur ce segment</label>`;
+        codes.forEach((cd,idx)=>{
+          html += `<div style="display:flex;align-items:center;gap:6px;margin:3px 0;">
+            <span style="flex:1;font-size:11.5px;color:var(--text-secondary);">${'/'.repeat(cd.count)} — à ${Math.round(cd.t*100)}% du segment</span>
+            <button data-delcode="${idx}" title="Supprimer ce codage" style="border:none;background:none;color:var(--accent);cursor:pointer;font-size:15px;padding:2px 6px;">✕</button>
+          </div>`;
+        });
+        html += `</div>`;
+      } else {
+        html += `<div class="hint">Aucun codage de longueur pour l'instant sur ce segment.</div>`;
+      }
+      html += `<button class="small ${selObj.endMarks?'':'secondary'}" id="toggleEndMarks">${selObj.endMarks?'✓ ':''}Marques d'extrémité</button>
+        <div class="hint">Les marques d'extrémité montrent clairement où le segment commence et s'arrête.</div>`;
+    } else if(selObj && selObj.type==='angleMark'){
+      const ticks = (typeof selObj.ticks==='number') ? selObj.ticks : 1;
+      html += `<h3 style="margin-top:14px;">Angle marqué sélectionné</h3>
+        <button class="small ${selObj.rightAngle?'':'secondary'}" id="toggleRightAngle">${selObj.rightAngle?'✓ ':''}Angle droit (petit carré)</button>
+        ${selObj.rightAngle ? '' : `
+        <div class="row" style="margin-top:8px;"><label>Codage d'angle égal</label>
+        <div style="display:flex;gap:5px;">
+          <button class="small ${ticks===0?'':'secondary'}" data-angleticks="0" style="margin-top:0;">Aucun</button>
+          <button class="small ${ticks===1?'':'secondary'}" data-angleticks="1" style="margin-top:0;">1</button>
+          <button class="small ${ticks===2?'':'secondary'}" data-angleticks="2" style="margin-top:0;">2</button>
+          <button class="small ${ticks===3?'':'secondary'}" data-angleticks="3" style="margin-top:0;">3</button>
+        </div></div>`}
+        <div class="hint">${selObj.rightAngle ? "Le petit carré indique un angle droit (90°)." : "Les petits traits (s'il y en a) indiquent des angles égaux entre plusieurs marques. \"Aucun\" laisse un simple arc, pour juste repérer/nommer l'angle."}</div>`;
+    }
+  } else if(t==='point'){
+    html += `<h3>Point</h3><div class="hint">Cliquez sur le document pour placer un point. Il s'accroche automatiquement à un objet proche.</div>`;
+  } else if(t==='anglemark'){
+    const stepLabel = ['Cliquez le sommet de l\'angle','Cliquez un point sur le premier côté','Cliquez un point sur le second côté'][state.angleMarkStep||0];
+    html += `<h3>Marquer un angle</h3>
+      <div class="row"><label>Codage</label>
+      <div style="display:flex;gap:5px;">
+        <button class="small ${state.angleMarkTicks===0?'':'secondary'}" data-anglemarkticks="0" style="margin-top:0;">Aucun</button>
+        <button class="small ${state.angleMarkTicks===1?'':'secondary'}" data-anglemarkticks="1" style="margin-top:0;">1</button>
+        <button class="small ${state.angleMarkTicks===2?'':'secondary'}" data-anglemarkticks="2" style="margin-top:0;">2</button>
+        <button class="small ${state.angleMarkTicks===3?'':'secondary'}" data-anglemarkticks="3" style="margin-top:0;">3</button>
+      </div></div>
+      <div class="hint" style="color:var(--accent);font-weight:600;">${'Étape '+((state.angleMarkStep||0)+1)+'/3 : '+stepLabel}</div>
+      <div class="hint">Construisez l'arc exactement où vous voulez, en 3 clics : le sommet, puis un point sur chacun des deux côtés. Chaque clic profite du magnétisme (points, traits, intersections). Un petit carré apparaît automatiquement si l'angle obtenu est proche de 90°. Échap annule la construction en cours.</div>`;
+  }
+
+  if(state.ruler.active){
+    html += `<h3 style="margin-top:14px;">Règle</h3>
+      <div class="row"><label>Longueur : <span class="val">${state.ruler.len} cm</span></label>
+      <input type="range" min="10" max="30" step="1" id="rulerLen" value="${state.ruler.len}"></div>
+      <div class="row"><label>Angle précis</label>
+      <input type="number" id="rulerAngle" value="${toDeg(state.ruler.angle)}" step="1" min="0" max="359" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--ink);">°</div>
+      <div class="hint">Attrapez la fine bande côté opposé au bord gradué pour déplacer, la flèche ↻ près du bout pour pivoter (ou saisissez un angle exact ci-dessus). Avec le crayon, glissez contre le bord gradué pour tracer — et si un trait ou un autre instrument est à proximité, la règle s'aligne dessus toute seule (réglable via "Magnétisme" en haut). Pratique pour tracer des parallèles : réglez l'angle, tracez, déplacez la règle, retracez au même angle.</div>
+      <button class="small secondary" id="hideRuler">Ranger la règle</button>`;
+  }
+  if(state.setsquare.active){
+    html += `<h3 style="margin-top:14px;">Équerre</h3>
+      <div class="row"><label>Taille : <span class="val">${state.setsquare.len} cm</span></label>
+      <input type="range" min="10" max="25" step="1" id="ssLen" value="${state.setsquare.len}"></div>
+      <div class="row"><label>Angle précis</label>
+      <input type="number" id="ssAngle" value="${toDeg(state.setsquare.angle)}" step="1" min="0" max="359" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--ink);">°</div>
+      <div class="hint">Les 3 côtés (base, grand côté, hypoténuse) tracent avec le crayon. Pincez près du sommet de l'angle droit pour pivoter (la flèche ↻), ou approchez ce sommet d'un trait/instrument existant pour aligner automatiquement — utile pour poser l'équerre bord à bord contre la règle et tracer des parallèles.</div>
+      <button class="small" id="snapPerp">Aligner en perpendiculaire</button>
+      <button class="small secondary" id="hideSS">Ranger l'équerre</button>`;
+  }
+  if(state.compass.active){
+    html += `<h3 style="margin-top:14px;">Compas</h3>
+      <div class="row"><label>Écartement (rayon) : <span class="val" id="compRVal">${state.compass.r.toFixed(1)} cm</span></label>
+      <input type="range" min="0.5" max="12" step="0.1" id="compR" value="${state.compass.r}" ${state.compass.locked?'disabled':''}></div>
+      <button class="small ${state.compass.locked?'':'secondary'}" id="toggleCompLock" style="${state.compass.locked?'':'background:var(--btn-bg);color:var(--blue);box-shadow:none;border:1px solid var(--line);'}">
+        ${state.compass.locked?'🔒 Écartement verrouillé':'🔓 Écartement libre'}
+      </button>
+      <div class="hint" style="margin-top:2px;">${state.compass.locked?"Le rayon ne peut plus changer, même en cliquant un peu à côté de la mine — pratique pour déplacer le compas ou reproduire une longueur mesurée à la règle sans risque de la modifier par erreur.":"La mine change librement le rayon quand on la déplace ou qu'on démarre un tracé."}</div>
+      <div class="row" style="margin-top:10px;"><label>Angle précis de la mine</label>
+      <input type="number" id="compAngle" value="${toDeg(state.compass.angle)}" step="1" min="0" max="359" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--ink);">°</div>
+      <div class="hint">Avec Sélection : ouvrez le compas librement (pointe et mine se déplacent chacune indépendamment, sans tracer) — la pointe s'accroche aux points existants et aux instruments affichés. Avec le Crayon : attrapez la mine et faites-la tourner — la pointe reste fixe et l'arc se dessine, comme un vrai compas. L'arc devient un vrai objet : déplaçable, magnétique, et découpable avec la gomme pixel.</div>
+      <button class="small" id="traceCircle">Tracer le cercle complet</button>
+      <button class="small secondary" id="hideCompass">Ranger le compas</button>`;
+  }
+  if(state.protractor.active){
+    html += `<h3 style="margin-top:14px;">Rapporteur</h3>
+      <div class="row"><label>Angle mesuré : <span class="val" id="protVal">${state.protractor.cursorAngle.toFixed(1)}°</span></label></div>
+      <div class="row"><label>Angle précis de la base</label>
+      <input type="number" id="protAngle" value="${toDeg(state.protractor.angle)}" step="1" min="0" max="359" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--ink);">°</div>
+      <div class="row"><label>Longueur du rayon à tracer : <span class="val">${state.protractor.rayLen} cm</span></label>
+      <input type="range" min="1" max="15" step="0.5" id="rayLen" value="${state.protractor.rayLen}"></div>
+      <div class="hint"><b>3 poignées distinctes</b> : le centre (petit rond bleu clair) déplace tout le rapporteur ; la poignée bleue au bout de la base fait pivoter la base entière (elle s'aligne automatiquement sur un segment/instrument proche) ; le point orange, lui, tourne <b>seul</b> autour du centre pour lire ou choisir un angle, sans bouger la base. Ils sont maintenant bien espacés pour éviter de les confondre.</div>
+      <button class="small" id="traceRay">Tracer ce rayon</button>
+      ${Math.abs(state.protractor.cursorAngle-90)<1.5 ? '<div class="hint" style="margin:8px 0 2px;color:var(--accent);font-weight:600;">≈ 90° — sera codé comme angle droit (petit carré).</div>' : ''}
+      <div class="row" style="margin-top:10px;"><label>Codage de l'angle marqué</label>
+      <div style="display:flex;gap:5px;">
+        <button class="small ${state.angleMarkTicks===0?'':'secondary'}" data-markticks="0" style="margin-top:0;">Aucun</button>
+        <button class="small ${state.angleMarkTicks===1?'':'secondary'}" data-markticks="1" style="margin-top:0;">1</button>
+        <button class="small ${state.angleMarkTicks===2?'':'secondary'}" data-markticks="2" style="margin-top:0;">2</button>
+        <button class="small ${state.angleMarkTicks===3?'':'secondary'}" data-markticks="3" style="margin-top:0;">3</button>
+      </div></div>
+      <button class="small" id="markAngle">Marquer cet angle${Math.abs(state.protractor.cursorAngle-90)<1.5 ? ' (angle droit)' : ''}</button>
+      <button class="small secondary" id="hideProt">Ranger le rapporteur</button>`;
+  }
+
+  html += `<h3 style="margin-top:14px;">Document</h3>
+    <div class="hint">${state.page.w} × ${state.page.h} mm</div>`;
+  sidepanel.innerHTML = html;
+  wirePanel();
+}
+function wirePanel(){
+  const $ = id=>document.getElementById(id);
+  if($('rulerLen')) $('rulerLen').oninput = e=>{ state.ruler.len=+e.target.value; renderPanel(); render(); };
+  if($('rulerAngle')) $('rulerAngle').oninput = e=>{ state.ruler.angle=(+e.target.value||0)*Math.PI/180; render(); };
+  if($('hideRuler')) $('hideRuler').onclick = ()=>{ state.ruler.active=false; document.querySelector('[data-instrument=ruler]').classList.remove('toggle-on'); renderPanel(); render(); };
+  if($('ssLen')) $('ssLen').oninput = e=>{ state.setsquare.len=+e.target.value; renderPanel(); render(); };
+  if($('ssAngle')) $('ssAngle').oninput = e=>{ state.setsquare.angle=(+e.target.value||0)*Math.PI/180; render(); };
+  if($('hideSS')) $('hideSS').onclick = ()=>{ state.setsquare.active=false; document.querySelector('[data-instrument=setsquare]').classList.remove('toggle-on'); renderPanel(); render(); };
+  if($('snapPerp')) $('snapPerp').onclick = ()=>{
+    const wp = {x:state.setsquare.x, y:state.setsquare.y};
+    let best=null,bd=mmLen(30);
+    for(const o of state.objects){
+      if(o.type==='segment'){
+        const c = closestOnSegment(wp,{x:o.x1,y:o.y1},{x:o.x2,y:o.y2});
+        const d = dist(wp,c);
+        // + 90° : le bord de traçage de l'équerre doit être PERPENDICULAIRE au segment, pas parallèle
+        // (c'était le bug : l'angle du segment était utilisé tel quel, sans cette rotation)
+        if(d<bd){ bd=d; best=Math.atan2(o.y2-o.y1,o.x2-o.x1) + Math.PI/2; }
+      }
+    }
+    if(best!=null){ state.setsquare.angle = best; render(); }
+  };
+  if($('compR')) $('compR').oninput = e=>{ state.compass.r=+e.target.value; renderPanel(); render(); };
+  if($('toggleCompLock')) $('toggleCompLock').onclick = ()=>{ state.compass.locked = !state.compass.locked; renderPanel(); render(); };
+  if($('compAngle')) $('compAngle').oninput = e=>{ state.compass.angle=(+e.target.value||0)*Math.PI/180; render(); };
+  if($('traceCircle')) $('traceCircle').onclick = ()=>{
+    addObject({type:'circle', cx:state.compass.cx, cy:state.compass.cy, r:state.compass.r*10, color:state.pencilColor});
+    commit(); render();
+  };
+  if($('hideCompass')) $('hideCompass').onclick = ()=>{ state.compass.active=false; document.querySelector('[data-instrument=compass]').classList.remove('toggle-on'); renderPanel(); render(); };
+  if($('rayLen')) $('rayLen').oninput = e=>{ state.protractor.rayLen=+e.target.value; renderPanel(); };
+  if($('protAngle')) $('protAngle').oninput = e=>{ state.protractor.angle=(+e.target.value||0)*Math.PI/180; render(); };
+  if($('traceRay')) $('traceRay').onclick = ()=>{
+    // direction du rayon (repère local du rapporteur, puis rotation vers le repère monde)
+    const ca = Math.PI - state.protractor.cursorAngle*Math.PI/180;
+    const dirx = Math.cos(ca)*Math.cos(state.protractor.angle) - (-Math.sin(ca))*Math.sin(state.protractor.angle);
+    const diry = Math.cos(ca)*Math.sin(state.protractor.angle) + (-Math.sin(ca))*Math.cos(state.protractor.angle);
+    const len = state.protractor.rayLen*10;
+    addObject({type:'segment', x1:state.protractor.x, y1:state.protractor.y, x2: state.protractor.x+dirx*len, y2: state.protractor.y+diry*len, color:state.pencilColor});
+    commit(); render();
+  };
+  if($('hideProt')) $('hideProt').onclick = ()=>{ state.protractor.active=false; document.querySelector('[data-instrument=protractor]').classList.remove('toggle-on'); document.getElementById('angleHud').style.display='none'; renderPanel(); render(); };
+  document.querySelectorAll('[data-markticks]').forEach(b=>{
+    b.onclick = ()=>{ state.angleMarkTicks = +b.dataset.markticks; renderPanel(); };
+  });
+  document.querySelectorAll('[data-anglemarkticks]').forEach(b=>{
+    b.onclick = ()=>{ state.angleMarkTicks = +b.dataset.anglemarkticks; renderPanel(); };
+  });
+  if($('markAngle')) $('markAngle').onclick = ()=>{
+    // Le rayon "0°" affiché sur le rapporteur (à gauche) est à l'opposé de state.protractor.angle
+    // (qui correspond au repère "180°", côté poignée de rotation) : c'est LUI qu'il faut utiliser
+    // comme référence pour que l'angle codé corresponde exactement à la valeur affichée ("Angle mesuré").
+    const baseRayAngle = state.protractor.angle + Math.PI;
+    const ca = Math.PI - state.protractor.cursorAngle*Math.PI/180;
+    const dirx = Math.cos(ca)*Math.cos(state.protractor.angle) - (-Math.sin(ca))*Math.sin(state.protractor.angle);
+    const diry = Math.cos(ca)*Math.sin(state.protractor.angle) + (-Math.sin(ca))*Math.cos(state.protractor.angle);
+    const a2 = Math.atan2(diry, dirx);
+    const sweep = Math.atan2(Math.sin(a2-baseRayAngle), Math.cos(a2-baseRayAngle));
+    const isRight = Math.abs(state.protractor.cursorAngle-90) < 1.5;
+    addObject({type:'angleMark', x:state.protractor.x, y:state.protractor.y, a1:baseRayAngle, sweep, ticks: (typeof state.angleMarkTicks==='number')?state.angleMarkTicks:1, rightAngle:isRight, color: state.pencilColor});
+    commit(); render();
+  };
+  if($('toggleRightAngle')) $('toggleRightAngle').onclick = ()=>{
+    const o = state.objects.find(o=>o.id===state.selectedId);
+    if(o && o.type==='angleMark'){ o.rightAngle = !o.rightAngle; commit(); renderPanel(); render(); }
+  };
+  // codage de longueur : armer/désarmer le mode "cliquer sur un segment pour y placer un codage"
+  document.querySelectorAll('[data-armcode]').forEach(b=>{
+    b.onclick = ()=>{
+      const n = +b.dataset.armcode;
+      state.armedCodeCount = (state.armedCodeCount===n) ? 0 : n;
+      renderPanel();
+    };
+  });
+  document.querySelectorAll('[data-delcode]').forEach(b=>{
+    b.onclick = ()=>{
+      const o = state.objects.find(o=>o.id===state.selectedId);
+      if(o && o.codes){ o.codes.splice(+b.dataset.delcode,1); commit(); renderPanel(); render(); }
+    };
+  });
+  document.querySelectorAll('[data-angleticks]').forEach(b=>{
+    b.onclick = ()=>{
+      const o = state.objects.find(o=>o.id===state.selectedId);
+      if(o && o.type==='angleMark'){ o.ticks = +b.dataset.angleticks; commit(); renderPanel(); render(); }
+    };
+  });
+  if($('toggleEndMarks')) $('toggleEndMarks').onclick = ()=>{
+    const o = state.objects.find(o=>o.id===state.selectedId);
+    if(o && o.type==='segment'){ o.endMarks = !o.endMarks; commit(); renderPanel(); render(); }
+  };
+  if($('pw')) $('pw').oninput = e=>{ state.pencilWidth=+e.target.value; $('pwVal').textContent=state.pencilWidth.toFixed(1)+' mm'; };
+  if($('eraserR')) $('eraserR').oninput = e=>{ state.eraserRadius=+e.target.value; $('erVal').textContent=state.eraserRadius+' mm'; };
+}
+
+/* mettre à jour le HUD d'angle en direct pendant l'usage du rapporteur */
+setInterval(()=>{
+  if(state.protractor.active){
+    const el = document.getElementById('protVal');
+    if(el) el.textContent = state.protractor.cursorAngle.toFixed(1)+'°';
+    const btn = document.getElementById('markAngle');
+    if(btn){
+      const isRight = Math.abs(state.protractor.cursorAngle-90) < 1.5;
+      btn.textContent = 'Marquer cet angle' + (isRight ? ' (angle droit)' : '');
+    }
+  }
+},150);
+
+/* ============================== TOOLBAR ============================== */
+document.querySelectorAll('[data-tool]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-tool]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.tool = btn.dataset.tool;
+    state.selectedId=null;
+    state.armedCodeCount=0;
+    state.angleMarkStep=0; state.angleMarkPending=null; state.angleMarkPreviewPt=null;
+    renderPanel(); render();
+    sidepanelEl.classList.add('open'); // pratique sur petit écran : les réglages de l'outil choisi s'ouvrent
+  });
+});
+document.querySelector('[data-tool=select]').classList.add('active');
+
+/* Instruments (règle, équerre, compas, rapporteur) : bascules indépendantes,
+   affichables/masquables sans changer l'outil de dessin en cours. */
+document.querySelectorAll('[data-instrument]').forEach(btn=>{
+  const name = btn.dataset.instrument;
+  btn.addEventListener('click', ()=>{
+    state[name].active = !state[name].active;
+    btn.classList.toggle('toggle-on', state[name].active);
+    document.getElementById('angleHud').style.display = (name==='protractor' && state.protractor.active) ? 'block':'none';
+    renderPanel(); render();
+    if(state[name].active) sidepanelEl.classList.add('open');
+  });
+});
+
+document.querySelectorAll('.swatch').forEach(sw=>{
+  sw.addEventListener('click', ()=>{
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('sel'));
+    sw.classList.add('sel');
+    state.pencilColor = sw.dataset.color;
+  });
+});
+document.getElementById('colorCustom').addEventListener('input', e=>{
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('sel'));
+  state.pencilColor = e.target.value;
+});
+
+document.getElementById('btnUndo').onclick = ()=>{undo();render();};
+document.getElementById('btnRedo').onclick = ()=>{redo();render();};
+document.getElementById('btnZoomIn').onclick = ()=>{ state.zoom=Math.min(4,state.zoom*1.15); updateZoomHud(); render(); };
+document.getElementById('btnZoomOut').onclick = ()=>{ state.zoom=Math.max(0.25,state.zoom*0.87); updateZoomHud(); render(); };
+document.getElementById('btnZoomReset').onclick = ()=>{ state.zoom=1; updateZoomHud(); render(); };
+
+/* ---- magnétisme on/off + puissance ---- */
+const btnMagnet = document.getElementById('btnMagnet');
+btnMagnet.onclick = ()=>{
+  state.magnetism = !state.magnetism;
+  btnMagnet.classList.toggle('toggle-on', state.magnetism);
+  btnMagnet.textContent = state.magnetism ? '🧲 Magnétisme' : '🧲 Magnétisme (off)';
+};
+document.getElementById('magnetStrength').oninput = e=>{ state.magnetStrength = +e.target.value; };
+
+/* ---- loupe de précision : activée par défaut au tactile (là où elle sert le plus), désactivable ---- */
+const btnLoupe = document.getElementById('btnLoupe');
+btnLoupe.onclick = ()=>{
+  state.magnifierEnabled = !state.magnifierEnabled;
+  btnLoupe.classList.toggle('toggle-on', state.magnifierEnabled);
+  if(!state.magnifierEnabled) hideLoupe();
+};
+state.magnifierEnabled = IS_COARSE;
+btnLoupe.classList.toggle('toggle-on', state.magnifierEnabled);
+
+/* ---- fond de page : blanc / carreaux / seyès ---- */
+document.getElementById('gridSelect').onchange = e=>{
+  state.page.grid = e.target.value;
+  commit(); render();
+};
+
+/* ---- thème visuel ---- */
+const themeSelect = document.getElementById('themeSelect');
+function applyTheme(name){
+  document.body.setAttribute('data-theme', name);
+  themeSelect.value = name;
+  localStorage.setItem('geotableau_theme', name);
+}
+themeSelect.onchange = e=>{ applyTheme(e.target.value); setTimeout(positionSidepanel, 60); };
+applyTheme(localStorage.getItem('geotableau_theme') || 'glass');
+
+/* ---- mode zone de travail (masquer/afficher l'interface) ---- */
+function setFocusMode(on){
+  document.body.classList.toggle('focus-mode', on);
+  document.getElementById('btnFocusToggle').textContent = on ? '👁️' : '🙈';
+  setTimeout(resizeStage, 50);
+}
+document.getElementById('btnFocusToggle').onclick = ()=>{
+  setFocusMode(!document.body.classList.contains('focus-mode'));
+};
+window.addEventListener('keydown', e=>{
+  if(document.activeElement && (document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='SELECT')) return;
+  if(e.key==='f' || e.key==='F'){ setFocusMode(!document.body.classList.contains('focus-mode')); }
+  if(e.key==='Escape'){
+    setFocusMode(false);
+    if(state.armedCodeCount){ state.armedCodeCount=0; renderPanel(); }
+    if(state.angleMarkStep){ state.angleMarkStep=0; state.angleMarkPending=null; state.angleMarkPreviewPt=null; magnetHighlight=null; renderPanel(); render(); }
+  }
+});
+
+/* ---- tiroir de réglages (petit écran) ---- */
+const btnSidepanelToggle = document.getElementById('btnSidepanelToggle');
+const sidepanelEl = document.getElementById('sidepanel');
+btnSidepanelToggle.onclick = ()=> sidepanelEl.classList.toggle('open');
+
+/* ============================== NOUVEAU DOCUMENT ============================== */
+const dlgNew = document.getElementById('dlgNew');
+document.getElementById('btnNewDoc').onclick = ()=>dlgNew.showModal();
+document.getElementById('cancelNew').onclick = ()=>dlgNew.close();
+document.getElementById('fmtSelect').onchange = e=>{
+  document.getElementById('customSize').style.display = e.target.value==='CUSTOM' ? 'flex':'none';
+};
+document.getElementById('confirmNew').onclick = ()=>{
+  const f = document.getElementById('fmtSelect').value;
+  let w,h;
+  if(f==='CUSTOM'){ w=+document.getElementById('customW').value||210; h=+document.getElementById('customH').value||297; }
+  else [w,h] = FORMATS[f];
+  const grid = document.getElementById('newGridSelect').value;
+  state.page = {w,h,bg:null,bgIw:0,bgIh:0,grid};
+  state.objects=[]; sizeRaster(); rctx.clearRect(0,0,raster.width,raster.height);
+  fitAndCenterPage();
+  document.getElementById('gridSelect').value = grid;
+  history=[]; hIdx=-1; commit();
+  dlgNew.close(); render();
+};
+
+/* ============================== IMPORTER UN DOCUMENT ============================== */
+document.getElementById('btnImport').onclick = ()=>document.getElementById('fileImport').click();
+document.getElementById('fileImport').onchange = e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const img = new Image();
+  img.onload = ()=>{
+    state.page.bg = img; state.page.bgIw=img.width; state.page.bgIh=img.height;
+    commit(); render();
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+/* ============================== EXPORT PDF (impression) ============================== */
+document.getElementById('btnExportPdf').onclick = ()=>{
+  const merged = document.createElement('canvas');
+  merged.width = Math.round(state.page.w*8); merged.height = Math.round(state.page.h*8);
+  const mctx = merged.getContext('2d');
+  mctx.fillStyle='#fff'; mctx.fillRect(0,0,merged.width,merged.height);
+  const sc = merged.width/state.page.w;
+  if(state.page.bg) mctx.drawImage(state.page.bg,0,0,merged.width,merged.height);
+  mctx.drawImage(raster,0,0,merged.width,merged.height);
+  // objets
+  for(const o of state.objects){
+    mctx.strokeStyle=o.color; mctx.fillStyle=o.color; mctx.lineWidth=1.4*sc/10;
+    if(o.type==='point'){ mctx.beginPath(); mctx.arc(o.x*sc,o.y*sc,3.2*sc/10,0,7); mctx.fill(); }
+    else if(o.type==='segment'){
+      mctx.beginPath(); mctx.moveTo(o.x1*sc,o.y1*sc); mctx.lineTo(o.x2*sc,o.y2*sc); mctx.stroke();
+      if(o.codes && o.codes.length){
+        const dx=o.x2-o.x1, dy=o.y2-o.y1, len=Math.hypot(dx,dy)||1, ux=dx/len,uy=dy/len,px=-uy,py=ux;
+        for(const cd of o.codes){
+          const t=Math.max(0,Math.min(1,cd.t)), baseX=o.x1+dx*t, baseY=o.y1+dy*t, count=cd.count||1;
+          for(let k=0;k<count;k++){
+            const off=(k-(count-1)/2)*1.7, cx=baseX+ux*off, cy=baseY+uy*off;
+            mctx.beginPath(); mctx.moveTo((cx-px*3.2)*sc,(cy-py*3.2)*sc); mctx.lineTo((cx+px*3.2)*sc,(cy+py*3.2)*sc); mctx.stroke();
+          }
+        }
+      }
+      if(o.endMarks){
+        const dx=o.x2-o.x1, dy=o.y2-o.y1, len=Math.hypot(dx,dy)||1, ux=dx/len,uy=dy/len,px=-uy,py=ux;
+        for(const p of [{x:o.x1,y:o.y1},{x:o.x2,y:o.y2}]){
+          mctx.beginPath(); mctx.moveTo((p.x-px*2.6)*sc,(p.y-py*2.6)*sc); mctx.lineTo((p.x+px*2.6)*sc,(p.y+py*2.6)*sc); mctx.stroke();
+        }
+      }
+    }
+    else if(o.type==='circle'){ mctx.beginPath(); mctx.arc(o.cx*sc,o.cy*sc,o.r*10*sc/10,0,7); mctx.stroke(); }
+    else if(o.type==='angleMark'){
+      if(o.rightAngle){
+        const dd=6*sc, cx=o.x*sc, cy=o.y*sc;
+        const dir1={x:Math.cos(o.a1),y:Math.sin(o.a1)}, dir2={x:Math.cos(o.a1+o.sweep),y:Math.sin(o.a1+o.sweep)};
+        const p1={x:cx+dir1.x*dd,y:cy+dir1.y*dd}, p3={x:cx+dir2.x*dd,y:cy+dir2.y*dd};
+        const p2={x:p1.x+dir2.x*dd,y:p1.y+dir2.y*dd};
+        mctx.beginPath(); mctx.moveTo(p1.x,p1.y); mctx.lineTo(p2.x,p2.y); mctx.lineTo(p3.x,p3.y); mctx.stroke();
+      } else {
+        const R=9*sc, cx=o.x*sc, cy=o.y*sc, steps=24;
+        mctx.beginPath();
+        for(let i=0;i<=steps;i++){ const a=o.a1+o.sweep*(i/steps); const x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R; i?mctx.lineTo(x,y):mctx.moveTo(x,y); }
+        mctx.stroke();
+        const midA=o.a1+o.sweep/2, count=(typeof o.ticks==='number')?o.ticks:1;
+        for(let k=0;k<count;k++){
+          const off=(k-(count-1)/2)*(7*Math.PI/180), a=midA+off;
+          mctx.beginPath(); mctx.moveTo(cx+Math.cos(a)*(R-4),cy+Math.sin(a)*(R-4)); mctx.lineTo(cx+Math.cos(a)*(R+4),cy+Math.sin(a)*(R+4)); mctx.stroke();
+        }
+      }
+    }
+    else if(o.type==='stroke'){
+      if(o.pts.length>=2){
+        mctx.lineWidth = (o.width||1.1)*sc; mctx.lineCap='round'; mctx.lineJoin='round';
+        mctx.beginPath();
+        o.pts.forEach((p,i)=>{ i? mctx.lineTo(p.x*sc,p.y*sc) : mctx.moveTo(p.x*sc,p.y*sc); });
+        mctx.stroke();
+      } else if(o.pts.length===1){
+        mctx.beginPath(); mctx.arc(o.pts[0].x*sc,o.pts[0].y*sc,(o.width||1.1)*sc/2,0,7); mctx.fill();
+      }
+    }
+  }
+  const dataUrl = merged.toDataURL('image/png');
+  const printArea = document.getElementById('printArea');
+  printArea.innerHTML = `<img src="${dataUrl}" style="width:${state.page.w}mm;height:${state.page.h}mm;display:block;">`;
+  const style = document.createElement('style');
+  style.id='pageStyle';
+  const old = document.getElementById('pageStyle'); if(old) old.remove();
+  style.textContent = `@media print{ @page{ size:${state.page.w}mm ${state.page.h}mm; margin:0; } }`;
+  document.head.appendChild(style);
+  window.print();
+};
+
+/* ============================== PROJETS (localStorage) ============================== */
+const dlgProjects = document.getElementById('dlgProjects');
+document.getElementById('btnLoad').onclick = ()=>{ refreshProjectList(); dlgProjects.showModal(); };
+document.getElementById('closeProjects').onclick = ()=>dlgProjects.close();
+
+function projectsKey(){ return 'geotableau_projects'; }
+function getProjects(){ try{ return JSON.parse(localStorage.getItem(projectsKey())||'{}'); }catch(e){ return {}; } }
+function saveProjects(p){ localStorage.setItem(projectsKey(), JSON.stringify(p)); }
+
+document.getElementById('btnSave').onclick = ()=>{
+  const name = prompt('Nom du projet :', 'Projet du ' + new Date().toLocaleDateString('fr-FR'));
+  if(!name) return;
+  const projects = getProjects();
+  projects[name] = { page: state.page.bg? {...state.page, bg: state.page.bg.src}:state.page, objects: state.objects, raster: raster.toDataURL(), savedAt: Date.now() };
+  saveProjects(projects);
+  alert('Projet « '+name+' » enregistré dans ce navigateur.');
+};
+
+function refreshProjectList(){
+  const projects = getProjects();
+  const list = document.getElementById('projList');
+  const names = Object.keys(projects);
+  if(!names.length){ list.innerHTML = '<div>Aucun projet enregistré pour l’instant.</div>'; return; }
+  list.innerHTML = names.map(n=>`
+    <div>
+      <span>${n}</span>
+      <span>
+        <button data-open="${n}">Ouvrir</button>
+        <button data-del="${n}">Supprimer</button>
+      </span>
+    </div>`).join('');
+  list.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>loadProject(b.dataset.open));
+  list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    const projects=getProjects(); delete projects[b.dataset.del]; saveProjects(projects); refreshProjectList();
+  });
+}
+function loadProject(name){
+  const projects = getProjects();
+  const p = projects[name]; if(!p) return;
+  const finish = ()=>{
+    state.objects = p.objects||[];
+    document.getElementById('gridSelect').value = (state.page.grid||'none');
+    const img = new Image();
+    img.onload=()=>{ sizeRaster(); rctx.clearRect(0,0,raster.width,raster.height); rctx.drawImage(img,0,0); history=[];hIdx=-1;commit(); render(); };
+    img.src = p.raster;
+    dlgProjects.close();
+  };
+  if(p.page && p.page.bg){
+    const bgImg = new Image();
+    bgImg.onload=()=>{ state.page = {w:p.page.w,h:p.page.h,bg:bgImg,bgIw:bgImg.width,bgIh:bgImg.height}; finish(); };
+    bgImg.src = p.page.bg;
+  } else {
+    state.page = p.page||state.page;
+    finish();
+  }
+}
+
+document.getElementById('btnExportJson').onclick = ()=>{
+  const data = { page: state.page.bg? {...state.page,bg:state.page.bg.src}:state.page, objects: state.objects, raster: raster.toDataURL() };
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'geotableau-projet.json';
+  a.click();
+};
+document.getElementById('btnImportJson').onclick = ()=>document.getElementById('fileImportJson').click();
+document.getElementById('fileImportJson').onchange = e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const p = JSON.parse(reader.result);
+    const projects = getProjects();
+    projects['Importé le '+new Date().toLocaleString('fr-FR')] = p;
+    saveProjects(projects);
+    refreshProjectList();
+  };
+  reader.readAsText(file);
+};
+
+/* ============================== INIT ============================== */
+resizeStage();
+fitAndCenterPage();
+renderPanel();
+commit();
+render();
+
+})();
+</script>
+<script>
+// Enregistre le service worker (mise en cache pour un usage hors-ligne, notamment sur écran
+// d'accueil iPad/iPhone). Échoue silencieusement si le fichier n'est pas hébergé en HTTPS
+// (ex. ouverture locale d'un simple fichier) — l'appli reste utilisable normalement en ligne.
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

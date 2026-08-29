@@ -1,0 +1,14 @@
+{
+  "name": "GéoTableau",
+  "short_name": "GéoTableau",
+  "description": "Simulateur d'outils géométriques pour la classe",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8fc1f0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
